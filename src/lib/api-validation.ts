@@ -25,7 +25,10 @@ export const CreateQuoteSchema = z.object({
   is_inter_state: z.boolean().optional(),
   place_of_supply: z.string().max(50).optional().or(z.literal("")),
   organization_id: z.string().uuid().optional().or(z.literal("")),
-});
+}).refine(
+  (data) => data.discount_type !== "percentage" || (data.discount ?? 0) <= 100,
+  { message: "Percentage discount cannot exceed 100%", path: ["discount"] },
+);
 
 export const UpdateQuoteStatusSchema = z.object({
   status: z.enum(["draft", "sent", "opened", "accepted", "changes_requested", "expired", "archived", "lost"]),

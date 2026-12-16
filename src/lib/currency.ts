@@ -6,8 +6,9 @@
 export function amountInWords(amount: number): string {
   if (isNaN(amount)) return "Rupees Zero Only";
 
-  const whole = Math.floor(Math.abs(amount));
-  const paise = Math.round((Math.abs(amount) - whole) * 100);
+  const totalPaise = Math.round(Math.abs(amount) * 100);
+  const whole = Math.floor(totalPaise / 100);
+  const paise = totalPaise % 100;
 
   if (whole === 0 && paise === 0) return "Rupees Zero Only";
 
@@ -58,9 +59,15 @@ export function amountInWords(amount: number): string {
   }
 
   const paiseWords = convert(paise);
+  if (whole === 0) {
+    return `Rupees ${sign}${paiseWords} Paise Only`.replace(/\s+/g, " ").trim();
+  }
   return `Rupees ${sign}${wholeWords} and ${paiseWords} Paise Only`.replace(/\s+/g, " ").trim();
 }
 
 export function formatINR(amount: number): string {
-  return `₹${Math.round(amount).toLocaleString("en-IN")}`;
+  return `₹${amount.toLocaleString("en-IN", {
+    minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
+    maximumFractionDigits: 2,
+  })}`;
 }

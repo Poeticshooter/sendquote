@@ -12,11 +12,19 @@ export async function getUserPlan(): Promise<{ plan: PlanTier; limits: typeof PL
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("plan")
+    .select("plan, plan_expiry, subscription_status")
     .eq("user_id", user.id)
     .single();
 
-  const plan = (profile?.plan || "free") as PlanTier;
+  let plan = (profile?.plan || "free") as PlanTier;
+  // An expired or cancelled subscription falls back to free limits,
+  // even if the stored plan name still says otherwise.
+  const expired = !!profile?.plan_expiry &&
+    new Date(profile.plan_expiry).getTime() < Date.now();
+  const inactive = !!profile?.subscription_status &&
+    !["active", "trialing"].includes(profile.subscription_status);
+  if (plan !== "free" && (expired || inactive)) plan = "free";
+
   const limits = PLAN_LIMITS[plan] || PLAN_LIMITS.free;
   return { plan, limits };
 }
@@ -29,9 +37,12 @@ export async function checkQuoteLimit(): Promise<{ allowed: boolean; used: numbe
   const plan = await getUserPlan();
   const limit = plan.limits.quotes_per_month;
 
-  const startOfMonth = new Date();
-  startOfMonth.setDate(1);
-  startOfMonth.setHours(0, 0, 0, 0);
+  // Month boundary in IST (UTC+5:30), the product's home timezone,
+  // regardless of the server's timezone.
+  const istNow = new Date(Date.now() + 5.5 * 60 * 60 * 1000);
+  const startOfMonth = new Date(Date.UTC(
+    istNow.getUTCFullYear(), istNow.getUTCMonth(), 1,
+  ) - 5.5 * 60 * 60 * 1000);
 
   const { count } = await supabase
     .from("quotes")

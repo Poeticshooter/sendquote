@@ -4,5 +4,5 @@
  */
 
 export { verifyOrigin } from "./csrf";
-export { detectBot, rateLimitCheck } from "@/lib/security.ts";
+export { detectBot, rateLimitCheck } from "../security";
 export { checkMemoryRateLimit } from "@/lib/rate-limit";

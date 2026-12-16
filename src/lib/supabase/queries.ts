@@ -59,6 +59,8 @@ export async function getQuoteByToken(token: string) {
     .from("quotes")
     .select("*, quote_items(*)")
     .eq("public_token", token)
+    .or("is_deleted.is.null,is_deleted.eq.false")
+    .not("status", "in", '("draft","archived","lost")')
     .maybeSingle();
 
   if (error) throw error;
@@ -92,26 +94,29 @@ export async function createQuote(quote: {
   const { data: { user } } = await supabase.auth.getUser();
   requireUser(user);
 
-  const subtotal = quote.items.reduce((s, i) => s + i.quantity * i.rate, 0);
+  const round2 = (n: number) => Math.round(n * 100) / 100;
+  const subtotal = round2(quote.items.reduce((s, i) => s + i.quantity * i.rate, 0));
   const gstRate = quote.gst_rate || 0;
 
-  // Apply discount BEFORE tax (standard Indian GST practice)
+  // Apply discount BEFORE tax (standard Indian GST practice).
+  // Cap the discount at the subtotal so totals can never go negative.
   const discountType = quote.discount_type || "percentage";
-  const discountAmount = discountType === "percentage"
-    ? subtotal * ((quote.discount || 0) / 100)
+  const rawDiscount = discountType === "percentage"
+    ? subtotal * (Math.min(quote.discount || 0, 100) / 100)
     : (quote.discount || 0);
-  const taxableAmount = subtotal - discountAmount;
+  const discountAmount = round2(Math.min(Math.max(rawDiscount, 0), subtotal));
+  const taxableAmount = round2(subtotal - discountAmount);
 
-  const gstAmount = gstRate ? taxableAmount * (gstRate / 100) : 0;
+  const gstAmount = gstRate ? round2(taxableAmount * (gstRate / 100)) : 0;
 
   // Split GST into CGST/SGST (intra-state) or IGST (inter-state)
   const isInterState = quote.is_inter_state ?? false;
   const halfGstRate = isInterState ? 0 : gstRate / 2;
-  const halfGstAmount = isInterState ? 0 : gstAmount / 2;
+  const halfGstAmount = isInterState ? 0 : round2(gstAmount / 2);
   const igstRate = isInterState ? gstRate : 0;
   const igstAmount = isInterState ? gstAmount : 0;
 
-  const total = taxableAmount + gstAmount;
+  const total = round2(taxableAmount + gstAmount);
   const token = uuid();
 
   const { data, error } = await supabase

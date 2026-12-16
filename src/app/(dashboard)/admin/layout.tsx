@@ -1,43 +1,25 @@
-"use client";
-
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
-import { Skeleton } from "@/components/ui/skeleton";
-import { ShieldX, ArrowLeft } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { redirect } from "next/navigation";
 import Link from "next/link";
+import { ShieldX, ArrowLeft } from "lucide-react";
+import { createClient } from "@/lib/supabase/server";
+import { Button } from "@/components/ui/button";
 
-export default function AdminLayout({ children }: { children: React.ReactNode }) {
-  const router = useRouter();
-  const supabase = createClient();
-  const [authorized, setAuthorized] = useState<boolean | null>(null);
+// Admin access is an operator privilege, not a paid-plan feature.
+// It is checked on the server against ADMIN_EMAILS, matching
+// /api/admin/stats, so a Pro/Enterprise customer cannot reach these pages.
+export default async function AdminLayout({ children }: { children: React.ReactNode }) {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
 
-  useEffect(() => {
-    supabase.auth.getUser().then(({ data: { user } }) => {
-      if (!user) { router.push("/login"); return; }
-      supabase.from("profiles").select("plan").eq("user_id", user.id).single()
-        .then(({ data }) => {
-          const plan = data?.plan;
-          if (plan === "pro" || plan === "enterprise") {
-            setAuthorized(true);
-          } else {
-            setAuthorized(false);
-          }
-        });
-    });
-  }, [router, supabase]);
+  const adminEmails = (process.env.ADMIN_EMAILS || "")
+    .split(",")
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean);
+  const isAdmin = adminEmails.length > 0 &&
+    adminEmails.includes(user.email?.toLowerCase() || "");
 
-  if (authorized === null) {
-    return (
-      <div className="space-y-4 p-8">
-        <Skeleton className="h-8 w-48" />
-        <Skeleton className="h-28 w-full rounded-xl" />
-      </div>
-    );
-  }
-
-  if (!authorized) {
+  if (!isAdmin) {
     return (
       <div className="flex flex-col items-center justify-center py-24 px-4 text-center">
         <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-red-500/10 mb-6">
@@ -45,22 +27,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </div>
         <h2 className="text-2xl font-bold tracking-tight mb-2">Access Restricted</h2>
         <p className="text-muted-foreground max-w-md mb-8">
-           Admin access requires a <span className="text-foreground font-medium">Pro</span> or{" "}
-           <span className="text-foreground font-medium">Enterprise</span> plan.{" "}
-          Upgrade your plan to access system administration features.
+          This area is for SendQuote operators only.
         </p>
-        <div className="flex gap-4">
-          <Link href="/settings">
-            <Button variant="default" className="bg-primary text-primary-foreground hover:bg-primary/90">
-              Upgrade Plan
-            </Button>
-          </Link>
-          <Link href="/dashboard">
-            <Button variant="outline" className="border-border">
-              <ArrowLeft className="mr-2 h-4 w-4" /> Back to Dashboard
-            </Button>
-          </Link>
-        </div>
+        <Link href="/dashboard">
+          <Button variant="outline" className="border-border">
+            <ArrowLeft className="mr-2 h-4 w-4" /> Back to Dashboard
+          </Button>
+        </Link>
       </div>
     );
   }

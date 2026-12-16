@@ -35,6 +35,10 @@ interface PublicQuoteViewProps {
 
 export function PublicQuoteView({ quote, publicToken }: PublicQuoteViewProps) {
   const [signed, setSigned] = useState(quote.status === "accepted");
+  const [isExpired] = useState(() =>
+    quote.status !== "accepted" &&
+    (quote.status === "expired" ||
+      (!!quote.valid_until && new Date(quote.valid_until).getTime() < Date.now())));
 
   return (
     <div className="space-y-6">
@@ -112,6 +116,10 @@ export function PublicQuoteView({ quote, publicToken }: PublicQuoteViewProps) {
               <CheckCircle className="mx-auto h-8 w-8 mb-2" />
               <p className="font-medium">Quote Accepted</p>
             </div>
+          ) : isExpired ? (
+            <p className="text-center text-sm text-muted-foreground">
+              This quote has expired. Please ask the sender for a revised quote.
+            </p>
           ) : (
             <SignQuoteFlow publicToken={publicToken} quoteNumber={quote.quote_number} total={Number(quote.total)} onSigned={() => setSigned(true)} />
           )}

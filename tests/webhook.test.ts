@@ -63,6 +63,7 @@ describe("Webhook Payment Processing", () => {
             id: "pay_test_123",
             order_id: "order_test_123",
             amount: 500000,
+            currency: "INR",
             notes: { quote_id: "550e8400-e29b-41d4-a716-446655440000" },
           },
         },

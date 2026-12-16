@@ -13,11 +13,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const supabase = createAdminClient();
   const { data: quote } = await supabase
     .from("quotes")
-    .select("quote_number, client_name, total")
+    .select("quote_number, client_name, total, status, is_deleted")
     .eq("public_token", token)
     .single();
 
-  if (!quote) return { title: "Quote Not Found" };
+  if (!quote || quote.is_deleted || ["draft", "archived", "lost"].includes(quote.status)) {
+    return { title: "Quote Not Found" };
+  }
 
   return {
     title: `Quote ${quote.quote_number} for ${quote.client_name} | SendQuote`,
@@ -38,7 +40,11 @@ export default async function PublicQuotePage({ params }: Props) {
     .eq("public_token", token)
     .single();
 
-  if (!quote) notFound();
+  // A public link is revoked when the quote is deleted, archived or lost,
+  // and a draft was never sent to the client in the first place.
+  if (!quote || quote.is_deleted || ["draft", "archived", "lost"].includes(quote.status)) {
+    notFound();
+  }
 
   // Record quote view (non-blocking — fire and forget)
   supabase.rpc("increment_quote_view", { quote_id: quote.id });

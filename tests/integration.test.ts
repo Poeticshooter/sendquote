@@ -136,7 +136,9 @@ describe("Security Tests", () => {
 
   it("validates GST format", async () => {
     const { validateGstFormat } = await import("@/lib/gst");
-    expect(validateGstFormat("27AABCU1234D1Z1").valid).toBe(true);
+    expect(validateGstFormat("27AABCU1234D1ZT").valid).toBe(true);
+    // Wrong checksum digit must fail
+    expect(validateGstFormat("27AABCU1234D1Z1").valid).toBe(false);
     expect(validateGstFormat("invalid").valid).toBe(false);
   });
 

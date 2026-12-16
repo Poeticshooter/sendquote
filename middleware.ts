@@ -36,10 +36,15 @@ export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const requestId = uuid().slice(0, 12);
 
-  // 1. Bot Detection
+  // 1. Bot Detection — only ever a shortcut for public marketing pages.
+  // A bot user-agent is trivially spoofed, so it must never skip API
+  // rate-limiting/CSRF or the auth check on protected routes.
   const ua = request.headers.get("user-agent") || "";
   const botResult = detectBot(ua);
-  if (botResult.isBot && !botResult.isAiCrawler) {
+  const isPublicPath = PUBLIC_PATHS.has(pathname) ||
+    pathname.startsWith("/blog/") ||
+    pathname.startsWith("/comparisons/");
+  if (botResult.isBot && !botResult.isAiCrawler && isPublicPath) {
     const response = NextResponse.next();
     response.headers.set("X-Robots-Tag", "index, follow, max-snippet:-1");
     applySecurityHeaders(response, requestId);

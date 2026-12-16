@@ -55,7 +55,8 @@ export async function POST(request: NextRequest) {
           .maybeSingle();
 
         if (invoice) {
-          if (Math.abs(paymentAmount - Number(invoice.balance_due)) > 1) {
+          if (payment.currency !== "INR" ||
+              Math.abs(paymentAmount - Number(invoice.balance_due)) > 0.01) {
             // Amount mismatch — log as failure, don't process
             await supabase.rpc("process_razorpay_payment", {
               p_razorpay_event_id: eventId,

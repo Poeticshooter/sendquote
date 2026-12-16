@@ -31,6 +31,15 @@ export async function POST(request: NextRequest) {
     }
 
     const { quote_id, public_token, event_type, metadata } = result.data;
+
+    // A public link holder may only record viewing activity — never
+    // forge signed/paid/expired outcomes in the audit trail.
+    if (public_token && !["viewed", "pricing_viewed", "downloaded"].includes(event_type)) {
+      return NextResponse.json({ error: "Event type not allowed" }, { status: 403 });
+    }
+    if (metadata && JSON.stringify(metadata).length > 2000) {
+      return NextResponse.json({ error: "Metadata too large" }, { status: 400 });
+    }
     const { createAdminClient } = await import("@/lib/supabase/admin");
     const supabase = createAdminClient();
 

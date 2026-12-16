@@ -15,6 +15,20 @@ export async function POST(request: NextRequest) {
 
     const supabase = createAdminClient();
 
+    // Reject acceptance for revoked or expired quotes before the RPC runs.
+    const { data: existing } = await supabase
+      .from("quotes")
+      .select("status, is_deleted, valid_until")
+      .eq("public_token", public_token)
+      .maybeSingle();
+    if (!existing || existing.is_deleted || ["draft", "archived", "lost"].includes(existing.status)) {
+      return NextResponse.json({ error: "Quote not found" }, { status: 404 });
+    }
+    if (existing.status === "expired" ||
+        (existing.valid_until && new Date(existing.valid_until).getTime() < Date.now())) {
+      return NextResponse.json({ error: "This quote has expired" }, { status: 410 });
+    }
+
     // Atomic acceptance via RPC — wraps signature + invoice + status in one transaction
     const { data: result, error: rpcError } = await supabase.rpc("accept_quote", {
       p_public_token: public_token,

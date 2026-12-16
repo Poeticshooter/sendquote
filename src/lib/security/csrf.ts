@@ -1,6 +1,9 @@
+const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "https://sendquote.in";
 const ALLOWED_ORIGINS = [
-  process.env.NEXT_PUBLIC_APP_URL || "https://sendquote.in",
-  "http://localhost:3000",
+  APP_URL,
+  // www variant of the app origin is the same site
+  APP_URL.replace("://", "://www."),
+  ...(process.env.NODE_ENV !== "production" ? ["http://localhost:3000"] : []),
 ];
 
 export function verifyOrigin(request: {

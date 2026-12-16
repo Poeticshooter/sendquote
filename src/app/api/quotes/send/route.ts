@@ -7,6 +7,7 @@ import { sendEmail } from "@/lib/email/send";
 import { quoteReceivedEmail } from "@/lib/email/templates";
 import { escapeHtml } from "@/lib/email/escape";
 import { trackEvent } from "@/lib/analytics";
+import { scheduleFollowups } from "@/lib/followup/schedule";
 
 export async function POST(request: NextRequest) {
   try {
@@ -30,8 +31,8 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Not authorized" }, { status: 403 });
     }
 
-    if (quote.status === "accepted") {
-      return NextResponse.json({ error: "Quote already accepted" }, { status: 409 });
+    if (quote.is_deleted || ["accepted", "archived", "lost", "expired"].includes(quote.status)) {
+      return NextResponse.json({ error: `Quote cannot be sent from status "${quote.status}"` }, { status: 409 });
     }
 
     const { data: profile } = await supabase
@@ -65,17 +66,21 @@ export async function POST(request: NextRequest) {
     }
 
     // Mark as sent only after email succeeds (or if email is not configured)
-    await supabase
+    const { error: updateError } = await supabase
       .from("quotes")
       .update({ status: "sent", sent_at: new Date().toISOString(), updated_at: new Date().toISOString() })
-      .eq("id", quote_id);
+      .eq("id", quote_id)
+      .eq("user_id", user.id);
+    if (updateError) throw updateError;
 
-    // Auto-schedule follow-ups (fire-and-forget with logging)
-    fetch(`${process.env.NEXT_PUBLIC_APP_URL || "https://sendquote.in"}/api/followup/schedule`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ quote_id }),
-    }).catch((e) => console.error("Follow-up scheduling failed:", e));
+    // Auto-schedule follow-ups directly, preserving auth/RLS context.
+    // (An HTTP call to our own API would arrive without the user's
+    // session cookies and fail authentication.)
+    try {
+      await scheduleFollowups(supabase, user.id, quote_id);
+    } catch (e) {
+      console.error("Follow-up scheduling failed:", e);
+    }
 
     trackEvent("quote_sent", { quoteId: quote_id, userId: user.id, hasEmail: !!recipient });
 

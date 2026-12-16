@@ -4,9 +4,8 @@ import * as Sentry from "@sentry/nextjs";
 import { generateQuoteAI } from "@/lib/ai/generate-quote";
 import { AIGenerateSchema } from "@/lib/api-validation";
 import { requireAuth, parseError, success } from "@/lib/api-helper";
-import { createClient } from "@/lib/supabase/server";
 import { canAccess } from "@/lib/plan-limits";
-import type { PlanTier } from "@/lib/plan-limits";
+import { getUserPlan } from "@/lib/plan-gates";
 import { checkMemoryRateLimit } from "@/lib/rate-limit";
 
 export async function POST(request: NextRequest) {
@@ -18,15 +17,8 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Too many AI requests. Please wait." }, { status: 429 });
     }
 
-    // Check plan gate — free users cannot use AI generation
-    const supabase = await createClient();
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("plan")
-      .eq("user_id", user.id)
-      .single();
-
-    const plan = (profile?.plan || "free") as PlanTier;
+    // Check plan gate — free (and expired) users cannot use AI generation
+    const { plan } = await getUserPlan();
     if (!canAccess("ai_generation", plan)) {
       return NextResponse.json({ error: "AI generation not available on your plan" }, { status: 403 });
     }

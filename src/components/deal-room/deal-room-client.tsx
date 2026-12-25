@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState, useRef, useCallback } from "react";
-import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -30,33 +29,38 @@ export function DealRoomClient({ quoteId, publicToken, quoteNumber }: DealRoomCl
   const [buyerName, setBuyerName] = useState("");
   const [loadingMessages, setLoadingMessages] = useState(true);
   const messagesEndRef = useRef<HTMLDivElement>(null);
-  const supabase = createClient();
 
   const scrollToBottom = useCallback(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, []);
 
+  // The buyer is unauthenticated: messages come from the token-scoped
+  // buyer endpoint. (/api/chat is seller-only and returns 401 here, and
+  // anon realtime subscriptions are blocked by RLS, so poll instead.)
   useEffect(() => {
-    fetch(`/api/chat?quote_id=${quoteId}`)
-      .then((r) => r.json())
-      .then((data) => { setMessages(data || []); scrollToBottom(); })
-      .catch((err) => console.error("Failed to load deal room messages:", err))
-      .finally(() => setLoadingMessages(false));
-
-    const channel = supabase
-      .channel(`deal_room_${quoteId}`)
-      .on(
-        "postgres_changes",
-        { event: "INSERT", schema: "public", table: "deal_room_messages", filter: `quote_id=eq.${quoteId}` },
-        (payload) => {
-          setMessages((prev) => [...prev, payload.new as Message]);
-          setTimeout(scrollToBottom, 100);
-        }
-      )
-      .subscribe();
-
-    return () => { supabase.removeChannel(channel); };
-  }, [quoteId, supabase, scrollToBottom]);
+    let cancelled = false;
+    const loadMessages = () => {
+      fetch(`/api/chat/buyer?public_token=${encodeURIComponent(publicToken)}`)
+        .then((r) => r.json().then((data) => ({ ok: r.ok, data })))
+        .then(({ ok, data }) => {
+          if (cancelled) return;
+          if (ok && Array.isArray(data)) {
+            setMessages(data);
+            scrollToBottom();
+          }
+        })
+        .catch((err) => console.error("Failed to load deal room messages:", err))
+        .finally(() => {
+          if (!cancelled) setLoadingMessages(false);
+        });
+    };
+    loadMessages();
+    const interval = setInterval(loadMessages, 15_000);
+    return () => {
+      cancelled = true;
+      clearInterval(interval);
+    };
+  }, [publicToken, scrollToBottom]);
 
   useEffect(() => {
     fetch("/api/events", {
@@ -76,7 +80,12 @@ export function DealRoomClient({ quoteId, publicToken, quoteNumber }: DealRoomCl
       body: JSON.stringify({ public_token: publicToken, message: newMessage, sender_name: buyerName || "You" }),
     });
 
-    if (res.ok) setNewMessage("");
+    if (res.ok) {
+      const saved = await res.json();
+      setMessages((prev) => [...prev, saved as Message]);
+      setNewMessage("");
+      setTimeout(scrollToBottom, 100);
+    }
   }
 
   if (!chatOpen) {

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { PLANS, formatInr } from "@/lib/plans";
 
 interface UpgradeModalProps {
   isOpen: boolean;
@@ -61,31 +62,24 @@ export function UpgradeModal({ isOpen, onClose, trigger, featureName }: UpgradeM
           )}
         </div>
 
-        <div className="bg-teal-50 dark:bg-teal-950 rounded-xl p-4 mb-6">
-          <p className="text-teal-800 dark:text-teal-200 text-sm font-medium">{copy.highlight}</p>
+        <div className="bg-primary/10 rounded-xl p-4 mb-6">
+          <p className="text-foreground text-sm font-medium">{copy.highlight}</p>
         </div>
 
         <div className="space-y-3 mb-6 text-sm text-zinc-600 dark:text-zinc-400">
-          {[
-            "Unlimited quotes & invoices",
-            "See when clients open your quote",
-            "WhatsApp sharing with pre-written messages",
-            "Auto payment reminders",
-            "Client approval portal",
-            "Remove SendQuote watermark from PDFs",
-          ].map((feature) => (
+          {PLANS.growth.features.slice(0, 6).map((feature) => (
             <div key={feature} className="flex items-center gap-2">
-              <span className="text-teal-500">✅</span> {feature}
+              <span className="text-primary">✅</span> {feature}
             </div>
           ))}
         </div>
 
         <Link
           href="/settings"
-          className="block w-full text-center py-3 px-4 bg-teal-500 hover:bg-teal-600 text-white font-semibold rounded-xl transition-colors"
+          className="block w-full text-center py-3 px-4 bg-primary hover:bg-primary/90 text-white font-semibold rounded-xl transition-colors"
           onClick={onClose}
         >
-          Upgrade — ₹199/month
+          Upgrade to Growth — {formatInr(PLANS.growth.monthlyInr)}/month
         </Link>
 
         <button

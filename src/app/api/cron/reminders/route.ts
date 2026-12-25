@@ -53,7 +53,7 @@ function buildReminderHtml(daysOverdue: number, invoiceNumber: string, clientNam
   `.trim();
 }
 
-export async function POST(request: Request) {
+async function handler(request: Request) {
   if (!verifyCronSecret(request)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -136,3 +136,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Failed" }, { status: 500 });
   }
 }
+
+// Vercel Cron sends GET; POST kept for the cron dispatcher / manual runs.
+// Both go through the same CRON_SECRET check (fail-closed) in the handler.
+export const GET = handler;
+export const POST = handler;

@@ -6,6 +6,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { sendEmail } from "@/lib/email/send";
 import { signupWelcomeEmail } from "@/lib/email/templates";
 import { escapeHtml } from "@/lib/email/escape";
+import { checkMemoryRateLimit } from "@/lib/rate-limit";
 
 const BodySchema = z.union([
   z.object({
@@ -87,6 +88,27 @@ export async function POST(request: NextRequest) {
 
     if (user.id !== userId) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    // Welcome email must go to the account's own address only — otherwise
+    // any signed-up user could relay mail to arbitrary recipients.
+    if (!user.email || email.toLowerCase() !== user.email.toLowerCase()) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    if (!checkMemoryRateLimit(`signup-profile:${user.id}`, 5, 60 * 60_000)) {
+      return NextResponse.json({ error: "Too many requests" }, { status: 429 });
+    }
+
+    // Create once: a repeat call must not reset plan/subscription/counters
+    // or re-send the welcome email.
+    const { data: existingProfile } = await admin
+      .from("profiles")
+      .select("user_id")
+      .eq("user_id", userId)
+      .maybeSingle();
+    if (existingProfile) {
+      return NextResponse.json({ success: true });
     }
 
     const { error } = await admin.from("profiles").upsert({

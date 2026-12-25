@@ -6,10 +6,26 @@ import type { FollowUpInput } from "@/lib/ai/followup";
 import { generateFollowUp } from "@/lib/ai/followup";
 import { AIFollowupSchema } from "@/lib/api-validation";
 import { parseError, success, requireAuth } from "@/lib/api-helper";
+import { canAccess } from "@/lib/plan-limits";
+import { getUserPlan } from "@/lib/plan-gates";
+import { checkMemoryRateLimit } from "@/lib/rate-limit";
 
 export async function POST(request: NextRequest) {
   try {
     const user = await requireAuth();
+
+    if (!checkMemoryRateLimit(`ai-followup:${user.id}`, 20, 60_000)) {
+      return NextResponse.json({ error: "Too many requests. Please wait." }, { status: 429 });
+    }
+
+    // Plan gate: AI follow-ups are a paid (Growth+) feature.
+    const { plan } = await getUserPlan();
+    if (!canAccess("ai_followups", plan)) {
+      return NextResponse.json(
+        { error: "AI follow-ups are not available on your plan. Upgrade to Growth to use them." },
+        { status: 403 }
+      );
+    }
     const body = await request.json();
     const { quote_id } = AIFollowupSchema.parse(body);
 

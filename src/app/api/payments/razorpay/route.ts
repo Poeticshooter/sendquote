@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { parseError } from "@/lib/api-helper";
 import { checkMemoryRateLimit } from "@/lib/rate-limit";
+import { PLAN_PRICES_PAISE } from "@/lib/payments/plan-activation";
 import { z } from "zod";
 
 // The payer is the client who accepted the quote, identified by the
@@ -12,17 +13,103 @@ import { z } from "zod";
 // in rupees, converted to paise — accepting arbitrary currencies here
 // would misprice the order.
 const PaymentRequestSchema = z.object({
+  // "quote": buyer pays an accepted quote. "plan": seller upgrades their
+  // own subscription — price is decided server-side from `plan`, never
+  // from a client-supplied amount.
+  purpose: z.enum(["quote", "plan"]).optional().default("quote"),
+  plan: z.enum(["growth", "pro"]).optional(),
   quote_id: z.string().uuid("Invalid quote ID").optional(),
-  public_token: z.string().min(1).max(200).optional(),
+  public_token: z.string().uuid("Invalid public token").optional(),
   currency: z.literal("INR").optional(),
-}).refine((d) => d.quote_id || d.public_token, {
+}).refine((d) => d.purpose !== "plan" || !!d.plan, {
+  message: "plan is required for plan payments",
+}).refine((d) => d.purpose === "plan" || d.quote_id || d.public_token, {
   message: "quote_id or public_token is required",
 });
+
+async function createRazorpayOrder(args: {
+  amountPaise: number;
+  receipt: string;
+  notes: Record<string, string>;
+}) {
+  const keyId = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;
+  const keySecret = process.env.RAZORPAY_KEY_SECRET;
+  if (!keyId || !keySecret) return null;
+
+  const auth = Buffer.from(`${keyId}:${keySecret}`).toString("base64");
+  const res = await fetch("https://api.razorpay.com/v1/orders", {
+    method: "POST",
+    headers: {
+      "Authorization": `Basic ${auth}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      amount: args.amountPaise,
+      currency: "INR",
+      receipt: args.receipt,
+      notes: args.notes,
+    }),
+  });
+  const data = await res.json();
+  return { ok: res.ok, data, keyId };
+}
 
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const { quote_id, public_token } = PaymentRequestSchema.parse(body);
+    const { purpose, plan, quote_id, public_token } = PaymentRequestSchema.parse(body);
+
+    if (purpose === "plan" && plan) {
+      const supabase = await createClient();
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
+      if (!checkMemoryRateLimit(`plan-payment:${user.id}`, 10, 60_000)) {
+        return NextResponse.json({ error: "Too many requests" }, { status: 429 });
+      }
+
+      const amountPaise = PLAN_PRICES_PAISE[plan];
+      const order = await createRazorpayOrder({
+        amountPaise,
+        receipt: `plan_${plan}_${Date.now()}`,
+        notes: { purpose: "plan", plan, user_id: user.id },
+      });
+      if (!order) {
+        return NextResponse.json({ error: "Payment not configured" }, { status: 500 });
+      }
+      if (!order.ok) {
+        return NextResponse.json(
+          { error: order.data.error?.description || "Razorpay error" },
+          { status: 400 }
+        );
+      }
+
+      // Record the pending order server-side. Activation (plan +
+      // plan_expiry on the profile) happens only after payment
+      // verification in /verify or the webhook — never from the browser.
+      const admin = createAdminClient();
+      const { error: insertError } = await admin.from("subscriptions").insert({
+        user_id: user.id,
+        razorpay_order_id: order.data.id,
+        plan_type: plan,
+        billing_cycle: "monthly",
+        amount: amountPaise / 100, // rupees
+        total_amount: amountPaise / 100,
+        status: "pending",
+      });
+      if (insertError) {
+        console.error("Failed to record pending plan order:", insertError);
+        return NextResponse.json({ error: "Could not start checkout" }, { status: 500 });
+      }
+
+      return NextResponse.json({
+        success: true,
+        id: order.data.id,
+        amount: order.data.amount,
+        currency: order.data.currency,
+        key: order.keyId,
+        plan,
+      });
+    }
 
     const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
     if (!checkMemoryRateLimit(`payment:${public_token || quote_id}:${ip}`, 10, 60_000)) {
@@ -69,38 +156,27 @@ export async function POST(request: NextRequest) {
     }
     const verifiedAmount = Math.round(amountToCollect * 100); // rupees -> paise
 
-    const keyId = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;
-    const keySecret = process.env.RAZORPAY_KEY_SECRET;
-    if (!keyId || !keySecret) {
+    const order = await createRazorpayOrder({
+      amountPaise: verifiedAmount,
+      receipt: `${quote.quote_number}_${Date.now()}`,
+      notes: { purpose: "quote", quote_id: quote.id, user_id: quote.user_id },
+    });
+    if (!order) {
       return NextResponse.json({ error: "Payment not configured" }, { status: 500 });
     }
-
-    const auth = Buffer.from(`${keyId}:${keySecret}`).toString("base64");
-    const res = await fetch("https://api.razorpay.com/v1/orders", {
-      method: "POST",
-      headers: {
-        "Authorization": `Basic ${auth}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        amount: verifiedAmount,
-        currency: "INR",
-        receipt: `${quote.quote_number}_${Date.now()}`,
-        notes: { quote_id: quote.id, user_id: quote.user_id },
-      }),
-    });
-
-    const data = await res.json();
-    if (!res.ok) {
-      return NextResponse.json({ error: data.error?.description || "Razorpay error" }, { status: 400 });
+    if (!order.ok) {
+      return NextResponse.json(
+        { error: order.data.error?.description || "Razorpay error" },
+        { status: 400 }
+      );
     }
 
     return NextResponse.json({
       success: true,
-      id: data.id,
-      amount: data.amount,
-      currency: data.currency,
-      key: keyId,
+      id: order.data.id,
+      amount: order.data.amount,
+      currency: order.data.currency,
+      key: order.keyId,
     });
   } catch (e) {
     return parseError(e);

@@ -29,17 +29,25 @@ export default function ContactPage() {
       <main className="px-4 py-16 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl">
           <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Contact Us</h1>
-          <p className="mt-3 text-gray-400">We&apos;d love to hear from you.</p>
+          <p className="mt-3 text-muted-foreground">A real person reads every email. Tell us what you are trying to close and where you are stuck.</p>
           <div className="mt-10 grid gap-6">
             <div className="rounded-xl border bg-card p-6">
               <h2 className="font-semibold">Email</h2>
-              <p className="mt-1 text-sm text-gray-400">
+              <p className="mt-1 text-sm text-muted-foreground">
                 <a href="mailto:support@sendquote.in" className="text-foreground hover:underline">support@sendquote.in</a>
               </p>
             </div>
             <div className="rounded-xl border bg-card p-6">
+              <h2 className="font-semibold">Support hours</h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                {/* TODO(owner): publish support hours + response-time target. */}
+                Being set — email anytime and we will reply as soon as we can. We will
+                publish hours and a response-time target here once we can keep them.
+              </p>
+            </div>
+            <div className="rounded-xl border bg-card p-6">
               <h2 className="font-semibold">Sales</h2>
-              <p className="mt-1 text-sm text-gray-400">
+              <p className="mt-1 text-sm text-muted-foreground">
                 <a href="mailto:sales@sendquote.in" className="text-foreground hover:underline">sales@sendquote.in</a>
               </p>
             </div>

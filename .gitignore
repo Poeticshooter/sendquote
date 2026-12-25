@@ -1,14 +1,4 @@
-.env
-.env.local
-.env*.local
 node_modules/
-.next/
-*.tsbuildinfo
-coverage/
-test-results/
+data/
+.env
 .vercel
-.husky/_
-dist/
-.env*
-!.env*.example
-supabase/.temp/

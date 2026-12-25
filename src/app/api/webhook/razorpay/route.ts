@@ -1,6 +1,7 @@
 import type { NextRequest} from "next/server";
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { activatePlanPayment } from "@/lib/payments/plan-activation";
 import crypto from "crypto";
 import * as Sentry from "@sentry/nextjs";
 
@@ -32,11 +33,19 @@ export async function POST(request: NextRequest) {
     const event = JSON.parse(body);
     const supabase = createAdminClient();
 
-    // Deterministic eventId from event body for idempotency (avoids Math.random() duplicates)
+    // Idempotency key: unique per payment, stable across Razorpay retries
+    // of the same delivery. It must NOT be derived from the subscription
+    // or order id alone — subscription.charged fires every billing cycle
+    // with the same subscription id, so keying on that made the dedupe
+    // swallow every renewal after the first. The payment id is unique
+    // per charge and identical on retries.
     const deterministicId = crypto.createHash("sha256").update(body).digest("hex").slice(0, 16);
-    const eventId = event.event === "payment.captured"
-      ? event.payload.payment.entity.id
-      : `${event.event}_${event.payload?.payment?.entity?.order_id || event.payload?.subscription?.entity?.id || deterministicId}`;
+    const paymentEntityId = event.payload?.payment?.entity?.id;
+    const eventId = event.event === "payment.captured" && paymentEntityId
+      ? paymentEntityId
+      : paymentEntityId
+        ? `${event.event}_${paymentEntityId}`
+        : `${event.event}_${event.payload?.subscription?.entity?.id || deterministicId}`;
 
     // For payment.captured: delegate to atomic RPC
     if (event.event === "payment.captured") {
@@ -74,6 +83,29 @@ export async function POST(request: NextRequest) {
             return NextResponse.json({ error: "amount_mismatch" }, { status: 400 });
           }
           invoiceId = invoice.id;
+        }
+      }
+
+      // Plan upgrade orders: activate server-side here as a backstop for
+      // the checkout-verify path (buyer may close the tab after paying).
+      // activatePlanPayment is idempotent per payment id, so running it
+      // before the dedupe-ledger RPC below is safe on webhook retries.
+      if (orderNotes.purpose === "plan") {
+        if (payment.currency !== "INR") {
+          Sentry.captureMessage(`Plan payment currency mismatch: ${payment.currency}`, "warning");
+          return NextResponse.json({ error: "currency_mismatch" }, { status: 400 });
+        }
+        const activation = await activatePlanPayment(supabase, {
+          orderId: payment.order_id,
+          paymentId: payment.id,
+          amountPaise: payment.amount,
+        });
+        if (!activation.ok) {
+          Sentry.captureMessage(
+            `Plan activation failed for order ${payment.order_id}: ${activation.error}`,
+            "warning"
+          );
+          return NextResponse.json({ error: activation.error }, { status: activation.status });
         }
       }
 

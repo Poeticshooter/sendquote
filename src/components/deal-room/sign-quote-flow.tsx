@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { toast } from "sonner";
 import { SignaturePad } from "./signature-pad";
-import { Check, Loader2, CreditCard, Wallet } from "lucide-react";
+import { Check, Loader2, Wallet } from "lucide-react";
 
 interface SignQuoteFlowProps {
   publicToken: string;
@@ -25,7 +25,6 @@ export function SignQuoteFlow({ publicToken, quoteNumber, total = 0, onSigned }:
   const [email, setEmail] = useState("");
   const [signature, setSignature] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const [, setPaymentMethod] = useState<"razorpay" | "stripe" | null>(null);
   async function handleSign() {
     if (!signature) return;
     setLoading(true);
@@ -54,18 +53,23 @@ export function SignQuoteFlow({ publicToken, quoteNumber, total = 0, onSigned }:
   async function handleRazorpayPayment() {
     setLoading(true);
     try {
+      // The API identifies the quote by its public token and derives the
+      // amount from the invoice server-side; the client never sends an
+      // amount. order_id must be passed to checkout or Razorpay cannot
+      // tie the payment to the order (webhook would never mark it paid).
       const res = await fetch("/api/payments/razorpay", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ amount: total, currency: "INR" }),
+        body: JSON.stringify({ purpose: "quote", public_token: publicToken, currency: "INR" }),
       });
       const data = await res.json();
-      if (!data.success) throw new Error(data.error);
+      if (!res.ok || !data.success) throw new Error(data.error || "Could not start payment");
 
       const options = {
         key: data.key,
         amount: data.amount,
         currency: data.currency,
+        order_id: data.id,
         name: "SendQuote",
         description: `Quote ${quoteNumber}`,
         prefill: { name, email },
@@ -86,7 +90,7 @@ export function SignQuoteFlow({ publicToken, quoteNumber, total = 0, onSigned }:
     }
   }
 
-  function reset() { setStep("details"); setName(""); setEmail(""); setSignature(null); setPaymentMethod(null); }
+  function reset() { setStep("details"); setName(""); setEmail(""); setSignature(null); }
 
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o) reset(); else setOpen(true); }}>
@@ -140,7 +144,7 @@ export function SignQuoteFlow({ publicToken, quoteNumber, total = 0, onSigned }:
               <Button
                 variant="outline"
                 className="w-full justify-start gap-4 h-auto p-4"
-                onClick={() => { setPaymentMethod("razorpay"); handleRazorpayPayment(); }}
+                onClick={handleRazorpayPayment}
                 disabled={loading}
               >
                 <Wallet className="h-6 w-6 text-primary" />
@@ -149,19 +153,7 @@ export function SignQuoteFlow({ publicToken, quoteNumber, total = 0, onSigned }:
                   <p className="text-sm text-muted-foreground">UPI, Credit Card, Net Banking</p>
                 </div>
               </Button>
-              <Button
-                variant="outline"
-                className="w-full justify-start gap-4 h-auto p-4"
-                onClick={() => { setPaymentMethod("stripe"); }}
-                disabled={loading}
-              >
-                <CreditCard className="h-6 w-6 text-primary" />
-                <div className="text-left">
-                  <p className="font-medium">Pay with Card (Stripe)</p>
-                  <p className="text-sm text-muted-foreground">International cards, Google Pay, Apple Pay</p>
-                </div>
-              </Button>
-              <p className="text-center text-xs text-muted-foreground mt-2">Powered by Razorpay & Stripe</p>
+              <p className="text-center text-xs text-muted-foreground mt-2">Powered by Razorpay</p>
             </div>
           </>
         )}

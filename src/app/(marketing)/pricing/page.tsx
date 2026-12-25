@@ -3,13 +3,18 @@ import { Navbar } from "@/components/landing/navbar";
 import { PricingTable } from "@/components/landing/pricing-table";
 import { CTASection } from "@/components/landing/cta-section";
 import { Footer } from "@/components/landing/footer";
+import { PLANS, PUBLIC_PLANS, BRAND } from "@/lib/plans";
+
+// Prices/limits come from src/lib/plans.ts — never hard-code them here.
+const growth = PLANS.growth;
+const pro = PLANS.pro;
 
 export const metadata: Metadata = {
-  title: "Pricing: Free, Growth & Pro Plans for Indian SMBs (₹0–₹16,499/yr)",
-  description: "SendQuote pricing for Indian businesses — start free with 5 GST-ready quotes/month. Growth at ₹499/mo includes AI quote generation, e-signatures, CRM sync, and buyer chat. No hidden fees. Cancel anytime.",
+  title: `Pricing: Starter Free, Growth ₹${growth.monthlyInr}/mo, Pro ₹${pro.monthlyInr}/mo`,
+  description: `SendQuote pricing for Indian businesses — Starter is free (5 quotes + 5 AI generations/month, 1 seat). Growth at ₹${growth.monthlyInr}/mo (₹${growth.annualInr.toLocaleString("en-IN")}/yr, 5 seats) adds unlimited quotes/AI, CRM sync and buyer chat. Pro ₹${pro.monthlyInr}/mo (20 seats). Per workspace, not per seat. Cancel anytime.`,
   openGraph: {
-    title: "Pricing: Free, Growth & Pro Plans for Indian SMBs (₹0–₹16,499/yr)",
-    description: "Start free with 5 GST-ready quotes/month. Growth at ₹499/mo includes AI generation, e-signatures, CRM sync, and buyer chat.",
+    title: `Pricing: Starter Free, Growth ₹${growth.monthlyInr}/mo, Pro ₹${pro.monthlyInr}/mo | ${BRAND.name}`,
+    description: `Start free with 5 quotes + 5 AI generations/month. Growth at ₹${growth.monthlyInr}/mo includes unlimited AI generation, e-signatures, CRM sync, and buyer chat.`,
   },
 };
 
@@ -25,13 +30,14 @@ const reviewSchema = {
         "@type": "AggregateOffer",
         priceCurrency: "INR",
         lowPrice: 0,
-        highPrice: 16499,
-        offerCount: 3,
-        offers: [
-          { "@type": "Offer", name: "Starter", price: 0, priceCurrency: "INR" },
-          { "@type": "Offer", name: "Growth", price: 6499, priceCurrency: "INR" },
-          { "@type": "Offer", name: "Pro", price: 16499, priceCurrency: "INR" },
-        ],
+        highPrice: pro.monthlyInr,
+        offerCount: PUBLIC_PLANS.length,
+        offers: PUBLIC_PLANS.flatMap((plan) => [
+          { "@type": "Offer", name: `${plan.name} (monthly)`, price: plan.monthlyInr, priceCurrency: "INR" },
+          ...(plan.annualInr
+            ? [{ "@type": "Offer", name: `${plan.name} (annual)`, price: plan.annualInr, priceCurrency: "INR" }]
+            : []),
+        ]),
       },
     },
     {
@@ -56,7 +62,7 @@ export default function PricingPage() {
       <main>
         <div className="px-4 pt-16 pb-8 text-center">
           <h1 className="text-4xl font-bold tracking-tight">Pricing</h1>
-          <p className="mt-4 text-lg text-muted-foreground">Start free. Upgrade as you grow. No hidden fees.</p>
+          <p className="mt-4 text-lg text-muted-foreground">Start free. Upgrade as you grow. Per workspace, seats included — no per-seat surprises.</p>
         </div>
         <PricingTable />
         <CTASection />

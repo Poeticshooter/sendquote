@@ -4,10 +4,12 @@ import { m } from "@/components/shared/motion-client";
 import Link from "next/link";
 import { ArrowRight, Sparkles, TrendingUp, Clock, Zap } from "lucide-react";
 
+// Honest product facts only — no unsourced outcome stats. When pilot
+// results exist, replace these with measured numbers + source/date.
 const stats = [
-  { icon: Clock, label: "Avg. time to first quote", value: "< 60s" },
-  { icon: TrendingUp, label: "Quote-to-close reduction", value: "75%" },
-  { icon: Zap, label: "Win rate improvement", value: "+35%" },
+  { icon: Clock, label: "Free AI quote generations, every month", value: "5" },
+  { icon: TrendingUp, label: "Growth plan, up to 5 seats included", value: "₹499/mo" },
+  { icon: Zap, label: "Quote, e-sign & Razorpay payment in one link", value: "1 link" },
 ];
 
 export function Hero() {
@@ -28,7 +30,7 @@ export function Hero() {
           >
             <span className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-4 py-1.5 text-xs font-medium text-primary mb-8">
               <Sparkles className="h-3.5 w-3.5" />
-              AI-Powered Deal Closing Platform
+              AI-Powered Quoting for Indian Businesses
             </span>
           </m.div>
 
@@ -53,9 +55,10 @@ export function Hero() {
             transition={{ delay: 0.2, duration: 0.6 }}
             className="mt-6 text-lg text-muted-foreground max-w-xl mx-auto leading-relaxed"
           >
-            AI generates complete GST-ready quotes in 60 seconds. Clients e-sign in one click.
+            Describe the job, AI drafts a GST-ready quote, and your client reviews,
+            negotiates, e-signs and pays from one deal-room link.
             <br />
-            <span className="text-foreground/80 font-medium">From conversation to contract — in hours, not days.</span>
+            <span className="text-foreground/80 font-medium">From conversation to contract — quote, sign and get paid from one link.</span>
           </m.p>
 
           <m.div

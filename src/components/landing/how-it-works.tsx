@@ -4,7 +4,7 @@ import { m } from "@/components/shared/motion-client";
 import { Sparkles, Send, Eye, FileSignature, ArrowRight } from "lucide-react";
 
 const steps = [
-  { icon: Sparkles, title: "AI Generates Your Quote", description: "Describe what you're quoting — AI creates line items, pricing, and terms in 60 seconds." },
+  { icon: Sparkles, title: "AI Generates Your Quote", description: "Describe what you're quoting — AI drafts line items, pricing, and terms for you to review." },
   { icon: Send, title: "Send to Your Client", description: "Share a branded interactive link — not a PDF. Track every view and click in real time." },
   { icon: Eye, title: "Client Reviews & Chats", description: "Your client explores the deal room, asks questions via chat, and negotiates on the spot." },
   { icon: FileSignature, title: "Sign & Accept", description: "One-click e-signature. No printing, no scanning. Deal closed in minutes. GST invoice auto-generated." },
@@ -58,7 +58,7 @@ export function HowItWorks() {
                         <ArrowRight className="h-6 w-6 text-primary" />
                       </div>
                       <p className="text-sm font-medium text-foreground">Quote link sent!</p>
-                      <p className="text-xs text-muted-foreground">Client will be notified via email & WhatsApp</p>
+                      <p className="text-xs text-muted-foreground">Share the link by email or WhatsApp (wa.me share link)</p>
                     </div>
                   )}
                   {i === 2 && (

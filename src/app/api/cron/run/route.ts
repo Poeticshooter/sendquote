@@ -1,37 +1,56 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { timingSafeEqual } from "crypto";
 import * as Sentry from "@sentry/nextjs";
+import { verifyCronSecret } from "@/lib/security/cron";
 
-const CRON_SECRET = process.env.CRON_SECRET;
+export const dynamic = "force-dynamic";
 
-function verifyCron(request: NextRequest): boolean {
-  const auth = request.headers.get("authorization") || "";
-  const expected = `Bearer ${CRON_SECRET}`;
-  if (!CRON_SECRET || !auth || auth.length !== expected.length) return false;
-  try {
-    return timingSafeEqual(Buffer.from(auth), Buffer.from(expected));
-  } catch {
-    return auth === expected;
-  }
-}
+/**
+ * Cron dispatcher. Vercel Cron invokes this with GET and (when CRON_SECRET
+ * is set in the Vercel project) an `Authorization: Bearer <CRON_SECRET>`
+ * header; POST is kept for manual/internal triggering. Both fail closed
+ * when CRON_SECRET is unset or mismatched.
+ *
+ * Tasks (vercel.json): daily, weekly, followup_process. `daily` also runs
+ * followup_process as a retry safety net for anything the dedicated
+ * followup_process run missed; the follow-up processor claims rows before
+ * sending, so the overlap cannot double-send.
+ */
+const TASKS: Record<string, [name: string, path: string][]> = {
+  daily: [
+    ["expiry_check", "/api/expiry/check"],
+    ["payment_reminders", "/api/cron/reminders"],
+    ["followup_process", "/api/followup/process"],
+  ],
+  weekly: [
+    ["reconciliation", "/api/reconciliation"],
+    ["weekly_digest", "/api/cron/weekly-digest"],
+  ],
+  followup_process: [["followup_process", "/api/followup/process"]],
+};
+TASKS.all = [...TASKS.daily, ...TASKS.weekly];
 
-export async function POST(request: NextRequest) {
-  if (!verifyCron(request)) {
+async function handler(request: NextRequest) {
+  if (!verifyCronSecret(request)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
   const { searchParams } = new URL(request.url);
   const task = searchParams.get("task") || "all";
+  const jobs = TASKS[task];
+  if (!jobs) {
+    return NextResponse.json({ error: `Unknown cron task: ${task}` }, { status: 400 });
+  }
 
   const results: Record<string, { status: string; error?: string }> = {};
+  const baseUrl = (process.env.NEXT_PUBLIC_APP_URL || "https://sendquote.in").replace(/\/$/, "");
 
   async function runTask(name: string, path: string) {
     try {
-      const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "https://sendquote.in";
       const res = await fetch(`${baseUrl}${path}`, {
         method: "POST",
-        headers: { Authorization: `Bearer ${CRON_SECRET}` },
+        headers: { Authorization: `Bearer ${process.env.CRON_SECRET}` },
+        cache: "no-store",
       });
       results[name] = { status: res.ok ? "ok" : "failed" };
       if (!res.ok) {
@@ -45,24 +64,18 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    if (task === "daily" || task === "all") {
-      await Promise.all([
-        runTask("expiry_check", "/api/expiry/check"),
-        runTask("payment_reminders", "/api/cron/reminders"),
-        runTask("followup_process", "/api/followup/process"),
-      ]);
-    }
-
-    if (task === "weekly" || task === "all") {
-      await Promise.all([
-        runTask("reconciliation", "/api/reconciliation"),
-        runTask("weekly_digest", "/api/cron/weekly-digest"),
-      ]);
-    }
-
-    return NextResponse.json({ success: true, results });
+    await Promise.all(jobs.map(([name, path]) => runTask(name, path)));
   } catch (e) {
     Sentry.captureException(e);
     return NextResponse.json({ error: "Cron dispatch failed", results }, { status: 500 });
   }
+
+  const failed = Object.values(results).some((r) => r.status !== "ok");
+  return NextResponse.json(
+    { success: !failed, task, results },
+    { status: failed ? 500 : 200 },
+  );
 }
+
+export const GET = handler;
+export const POST = handler;

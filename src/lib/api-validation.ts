@@ -31,7 +31,9 @@ export const CreateQuoteSchema = z.object({
 );
 
 export const UpdateQuoteStatusSchema = z.object({
-  status: z.enum(["draft", "sent", "opened", "accepted", "changes_requested", "expired", "archived", "lost"]),
+  // "accepted" is excluded: only the buyer can accept, by signing through
+  // /api/quotes/accept. The seller must not mark a quote accepted.
+  status: z.enum(["draft", "sent", "opened", "changes_requested", "expired", "archived", "lost"]),
 });
 
 export const SendQuoteSchema = z.object({
@@ -40,7 +42,7 @@ export const SendQuoteSchema = z.object({
 });
 
 export const AcceptQuoteSchema = z.object({
-  public_token: z.string().min(1, "Public token is required"),
+  public_token: z.string().uuid("Invalid public token"),
   signatory_name: z.string().max(200).optional().or(z.literal("")),
   signatory_email: z.string().email().max(320).optional().or(z.literal("")),
   signature_data: z.string().min(1, "Signature is required"),
@@ -65,7 +67,7 @@ export const ChatMessageSchema = z.object({
 });
 
 export const BuyerChatSchema = z.object({
-  public_token: z.string().min(1, "Public token is required"),
+  public_token: z.string().uuid("Invalid public token"),
   message: z.string().min(1, "Message is required").max(5000),
   sender_name: z.string().max(200).optional().or(z.literal("")),
 });

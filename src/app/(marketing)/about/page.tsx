@@ -5,11 +5,11 @@ import { Footer } from "@/components/landing/footer";
 export const metadata: Metadata = {
   title: "About SendQuote: AI-Powered Quoting & Invoicing for Indian SMBs",
   description:
-    "SendQuote is an AI-powered quoting and revenue workflow platform built for Indian small and medium businesses. Create GST-ready quotes in 60 seconds, send interactive deal rooms, collect e-signatures, and get paid faster.",
+    "SendQuote is an AI-powered quoting and revenue workflow platform built for Indian small and medium businesses. Draft GST-ready quotes with AI in about a minute, send interactive deal rooms, collect e-signatures, and get paid faster.",
   openGraph: {
     title: "About SendQuote — The Fastest Path from Conversation to Contract",
     description:
-      "Founded in 2025, SendQuote helps Indian SMBs create AI-powered quotes, send interactive deal rooms, collect e-signatures, and accept payments — all in one platform.",
+      "SendQuote helps Indian agencies and service businesses draft GST-ready quotes with AI, send interactive deal rooms, collect e-signatures, and accept Razorpay payments — all in one platform.",
     url: "https://sendquote.in/about",
     siteName: "SendQuote",
     locale: "en_IN",
@@ -33,17 +33,19 @@ export default function AboutPage() {
         <div className="mx-auto max-w-3xl">
           <h1 className="text-4xl font-bold tracking-tight">About SendQuote</h1>
           <p className="mt-4 text-lg text-muted-foreground">
-            The fastest path from conversation to contract. Built for Indian small and medium businesses.
+            AI-Powered Quoting for Indian Businesses. From conversation to contract — quote, sign and get paid from one link.
           </p>
 
           <div className="mt-12 space-y-8">
             <section>
               <h2 className="text-2xl font-semibold">What is SendQuote?</h2>
               <p className="mt-3 text-muted-foreground leading-relaxed">
-                SendQuote is an AI-powered revenue workflow platform designed specifically for Indian small and medium businesses.
-                It replaces manual quotation processes, scattered email threads, and disconnected invoicing with a single
-                platform: create GST-compliant quotes in 60 seconds, send interactive deal rooms, collect e-signatures,
-                and accept payments — all in one place.
+                SendQuote is a proposal-to-payment tool for Indian agencies, IT/consulting firms,
+                interior designers and other B2B service businesses. Describe a job and AI drafts a
+                GST-ready quote; your client reviews, negotiates, e-signs and pays from one
+                interactive deal-room link. It is deliberately not accounting, inventory or
+                GSTR-filing software — it sits in front of tools like Tally/Zoho, where the
+                deal is actually won or lost.
               </p>
             </section>
 
@@ -70,13 +72,13 @@ export default function AboutPage() {
             <section>
               <h2 className="text-2xl font-semibold">Key Features</h2>
               <ul className="mt-3 space-y-2 text-muted-foreground">
-                <li>• <strong>AI Quote Generation</strong> — Describe your project, get complete line items and pricing in 60 seconds</li>
+                <li>• <strong>AI Quote Generation</strong> — Describe your project, get draft line items, pricing and terms to review (5 free generations/month on Starter)</li>
                 <li>• <strong>Interactive Deal Rooms</strong> — Clients can view, negotiate, sign, and pay in one page</li>
                 <li>• <strong>GST-Compliant Invoicing</strong> — Auto-generated invoices with CGST/SGST/IGST split on acceptance</li>
-                <li>• <strong>E-Signature Collection</strong> — Legally valid electronic signatures built into the quote flow</li>
+                <li>• <strong>E-Signature Collection</strong> — Electronic signature capture built into the quote flow (for high-value contracts, take legal advice on execution formalities)</li>
                 <li>• <strong>Razorpay Payments</strong> — Accept UPI, credit cards, and net banking</li>
                 <li>• <strong>Buyer Intent Tracking</strong> — See when clients open, view, and engage with quotes</li>
-                <li>• <strong>CRM Integration</strong> — Bi-directional sync with HubSpot, Salesforce, and Pipedrive</li>
+                <li>• <strong>CRM Integration</strong> — Sync with HubSpot and Pipedrive on paid plans (Salesforce is on the roadmap, not live)</li>
                 <li>• <strong>Team Collaboration</strong> — Approval workflows and shared deal rooms</li>
               </ul>
             </section>
@@ -84,9 +86,48 @@ export default function AboutPage() {
             <section>
               <h2 className="text-2xl font-semibold">Who It&apos;s For</h2>
               <p className="mt-3 text-muted-foreground leading-relaxed">
-                Freelance consultants, small manufacturing businesses, service providers, interior designers,
-                digital marketing agencies, IT services firms, and any Indian business that sends quotes
-                and invoices to clients.
+                Digital/IT agencies, consultants, interior designers and fit-out firms, and B2B
+                service businesses sending 10+ proposals a month. If you mainly need stock,
+                ledgers or GSTR filing, an accounting tool will serve you better — SendQuote
+                is for winning and closing the deal before the invoice.
+              </p>
+            </section>
+
+            <section>
+              <h2 className="text-2xl font-semibold">Where We Are, Honestly</h2>
+              <p className="mt-3 text-muted-foreground leading-relaxed">
+                SendQuote is early. We don&apos;t yet publish customer logos, testimonials or
+                outcome statistics, because we won&apos;t invent them. We are running pilots
+                with Indian service businesses and will publish measured results — with
+                sources and dates — when we have them. Until then, judge us on the product:
+                the free Starter plan includes 5 quotes and 5 AI generations a month.
+              </p>
+            </section>
+
+            <section>
+              <h2 className="text-2xl font-semibold">Who&apos;s Behind SendQuote</h2>
+              <p className="mt-3 text-muted-foreground leading-relaxed">
+                {/* TODO(owner): replace with founder name, background and photo. */}
+                Founder and company details are being added here. In the meantime, a real
+                person reads every email at{" "}
+                <a href="mailto:support@sendquote.in" className="text-primary hover:underline">support@sendquote.in</a>.
+              </p>
+              <p className="mt-3 text-muted-foreground leading-relaxed">
+                {/* TODO(owner): legal entity name, registered address, GSTIN (if any). */}
+                Legal entity and registered address: to be published here.
+              </p>
+            </section>
+
+            <section>
+              <h2 className="text-2xl font-semibold">Support</h2>
+              <p className="mt-3 text-muted-foreground leading-relaxed">
+                Email{" "}
+                <a href="mailto:support@sendquote.in" className="text-primary hover:underline">support@sendquote.in</a>{" "}
+                for product help or{" "}
+                <a href="mailto:sales@sendquote.in" className="text-primary hover:underline">sales@sendquote.in</a>{" "}
+                for plan questions. {/* TODO(owner): publish support hours + response-time target. */}
+                Support hours and response-time targets will be published here once set —
+                we&apos;d rather promise nothing than a number we can&apos;t keep.
               </p>
             </section>
 

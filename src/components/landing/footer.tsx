@@ -3,7 +3,7 @@ import Link from "next/link";
 const footerLinks = {
   Product: [{ href: "/pricing", label: "Pricing" }, { href: "/#features", label: "Features" }, { href: "/changelog", label: "Changelog" }, { href: "/docs", label: "Documentation" }],
   Company: [{ href: "/about", label: "About" }, { href: "/blog", label: "Blog" }, { href: "/contact", label: "Contact" }, { href: "/privacy", label: "Privacy" }, { href: "/terms", label: "Terms" }],
-  Support: [{ href: "mailto:support@sendquote.in", label: "Email: support@sendquote.in (4hr reply)" }, { href: "/faq", label: "FAQ" }, { href: "/docs", label: "Documentation" }],
+  Support: [{ href: "mailto:support@sendquote.in", label: "Email: support@sendquote.in" }, { href: "/faq", label: "FAQ" }, { href: "/docs", label: "Documentation" }],
 };
 
 export function Footer() {
@@ -13,12 +13,12 @@ export function Footer() {
         <div className="grid grid-cols-2 gap-8 md:grid-cols-4">
           <div className="col-span-2 md:col-span-1">
             <Link href="/" className="flex items-center gap-3">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-black text-xs font-bold">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground text-xs font-bold">
                 <svg width="18" height="18" viewBox="0 0 32 32" fill="none"><path d="M10 12h12M10 16h8M10 20h10" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"/><path d="M22 16l5 5-5 5" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
               </div>
               <span className="text-lg font-bold text-foreground">SendQuote</span>
             </Link>
-            <p className="mt-4 text-sm text-muted-foreground max-w-xs leading-relaxed">The fastest path from conversation to contract. AI-powered quoting for modern businesses.</p>
+            <p className="mt-4 text-sm text-muted-foreground max-w-xs leading-relaxed">AI-Powered Quoting for Indian Businesses. From conversation to contract — quote, sign and get paid from one link.</p>
           </div>
           {Object.entries(footerLinks).map(([title, links]) => (
             <div key={title}>

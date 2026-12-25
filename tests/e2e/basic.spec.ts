@@ -14,8 +14,8 @@ test("can navigate to pricing page", async ({ page }) => {
 
 test("pricing page shows tier cards", async ({ page }) => {
   await page.goto("/pricing");
-  await expect(page.locator("text=Starter")).toBeVisible();
-  await expect(page.locator("text=Growth")).toBeVisible();
+  await expect(page.locator("text=Free")).toBeVisible();
+  await expect(page.locator("text=Pro")).toBeVisible();
   await expect(page.locator("text=Pro")).toBeVisible();
 });
 

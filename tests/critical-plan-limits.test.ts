@@ -4,10 +4,11 @@ import { NextRequest } from "next/server";
 /**
  * Critical flow: plan limits and gates.
  *
- * Pins the free-tier contract (5 quotes/month, AI allowance), the paid
- * gates, and — the part that silently leaked revenue — that an expired
- * or cancelled subscription falls back to free limits even when the
- * stored plan name still says growth/pro.
+ * Pins the free-tier contract (3 active deal rooms, AI allowance), the
+ * paid gates, legacy "growth" → "pro" normalization, and — the part
+ * that silently leaked revenue — that an expired or cancelled
+ * subscription falls back to free limits even when the stored plan
+ * name still says pro/studio.
  */
 
 const state = vi.hoisted(() => ({
@@ -46,9 +47,13 @@ vi.mock("@/lib/supabase/server", () => ({
           }),
         };
       }
-      // quotes count query: .select("*", {count, head}).eq(...).gte(...)
+      // quotes count query: .select("*", {count, head}).eq(...).eq(...).in(...)
       const builder = {
         eq: vi.fn(() => builder),
+        in: vi.fn((_col: string, statuses: string[]) => {
+          state.countSince = statuses.join(",");
+          return Promise.resolve({ count: state.quoteCount, error: null });
+        }),
         gte: vi.fn((_col: string, since: string) => {
           state.countSince = since;
           return Promise.resolve({ count: state.quoteCount, error: null });
@@ -70,9 +75,9 @@ const future = () => new Date(Date.now() + 30 * 86_400_000).toISOString();
 const past = () => new Date(Date.now() - 86_400_000).toISOString();
 
 describe("plan limits table", () => {
-  it("free tier: 5 quotes/month, 1 seat, no paid features", async () => {
+  it("free tier: 3 active deal rooms, 1 seat, no paid features", async () => {
     const { PLAN_LIMITS, canAccess } = await import("@/lib/plan-limits");
-    expect(PLAN_LIMITS.free.quotes_per_month).toBe(5);
+    expect(PLAN_LIMITS.free.active_deal_rooms).toBe(3);
     expect(PLAN_LIMITS.free.team_members).toBe(1);
     for (const feature of [
       "crm_sync", "approval_workflows", "ai_followups", "buyer_chat",
@@ -88,20 +93,22 @@ describe("plan limits table", () => {
     expect(PLAN_LIMITS.free.ai_generation).toBe(true);
     expect(canAccess("ai_generation", "free")).toBe(true);
     // Paid plans are unlimited (99999 sentinel), not merely a bigger cap.
-    expect(PLAN_LIMITS.growth.ai_generations_per_month).toBeGreaterThanOrEqual(99999);
     expect(PLAN_LIMITS.pro.ai_generations_per_month).toBeGreaterThanOrEqual(99999);
+    expect(PLAN_LIMITS.studio.ai_generations_per_month).toBeGreaterThanOrEqual(99999);
   });
 
-  it("growth unlocks AI/CRM/chat but not API/branding/contracts; pro unlocks all", async () => {
+  it("pro unlocks AI/CRM/chat but not API/branding/contracts; pro unlocks all", async () => {
     const { canAccess } = await import("@/lib/plan-limits");
-    expect(canAccess("ai_generation", "growth")).toBe(true);
-    expect(canAccess("crm_sync", "growth")).toBe(true);
-    expect(canAccess("buyer_chat", "growth")).toBe(true);
-    expect(canAccess("api_access", "growth")).toBe(false);
-    expect(canAccess("custom_branding", "growth")).toBe(false);
-    expect(canAccess("contract_automation", "growth")).toBe(false);
-    expect(canAccess("api_access", "pro")).toBe(true);
+    expect(canAccess("ai_generation", "pro")).toBe(true);
+    expect(canAccess("crm_sync", "pro")).toBe(true);
+    expect(canAccess("buyer_chat", "pro")).toBe(true);
+    expect(canAccess("api_access", "pro")).toBe(false);
     expect(canAccess("custom_branding", "pro")).toBe(true);
+    expect(canAccess("approval_workflows", "pro")).toBe(false);
+    expect(canAccess("contract_automation", "pro")).toBe(false);
+    expect(canAccess("api_access", "studio")).toBe(true);
+    expect(canAccess("custom_branding", "studio")).toBe(true);
+    expect(canAccess("contract_automation", "studio")).toBe(true);
     expect(canAccess("contract_automation", "enterprise")).toBe(true);
   });
 
@@ -124,16 +131,16 @@ describe("getUserPlan — expiry / cancellation fallback", () => {
     state.profile = { plan: "growth", plan_expiry: future(), subscription_status: "active" };
     const { getUserPlan } = await import("@/lib/plan-gates");
     const { plan, limits } = await getUserPlan();
-    expect(plan).toBe("growth");
+    expect(plan).toBe("pro"); // legacy growth normalizes to pro
     expect(limits.ai_generation).toBe(true);
   });
 
-  it("expired growth subscription falls back to free (one payment ≠ lifetime)", async () => {
+  it("expired legacy growth subscription falls back to free (one payment ≠ lifetime)", async () => {
     state.profile = { plan: "growth", plan_expiry: past(), subscription_status: "active" };
     const { getUserPlan } = await import("@/lib/plan-gates");
     const { plan, limits } = await getUserPlan();
     expect(plan).toBe("free");
-    expect(limits.quotes_per_month).toBe(5);
+    expect(limits.active_deal_rooms).toBe(3);
     expect(limits.ai_generations_per_month).toBe(5); // free allowance, not unlimited
   });
 
@@ -149,7 +156,7 @@ describe("getUserPlan — expiry / cancellation fallback", () => {
   it("trialing subscriptions keep their plan", async () => {
     state.profile = { plan: "growth", plan_expiry: future(), subscription_status: "trialing" };
     const { getUserPlan } = await import("@/lib/plan-gates");
-    expect((await getUserPlan()).plan).toBe("growth");
+    expect((await getUserPlan()).plan).toBe("pro");
   });
 
   it("missing profile defaults to free; unauthenticated throws", async () => {
@@ -162,32 +169,31 @@ describe("getUserPlan — expiry / cancellation fallback", () => {
   });
 });
 
-describe("checkQuoteLimit — monthly boundary", () => {
+describe("checkQuoteLimit — active deal rooms", () => {
   beforeEach(() => {
     state.user = { id: "user-1" };
     state.profile = { plan: "free", plan_expiry: null, subscription_status: null };
     state.countSince = null;
   });
 
-  it("free user: 4 used is allowed, 5 used (the limit) is blocked", async () => {
+  it("free user: 2 active is allowed, 3 active (the limit) is blocked", async () => {
     const { checkQuoteLimit } = await import("@/lib/plan-gates");
 
+    state.quoteCount = 2;
+    expect(await checkQuoteLimit()).toEqual({ allowed: true, used: 2, limit: 3 });
+
+    state.quoteCount = 3;
+    expect(await checkQuoteLimit()).toEqual({ allowed: false, used: 3, limit: 3 });
+
     state.quoteCount = 4;
-    expect(await checkQuoteLimit()).toEqual({ allowed: true, used: 4, limit: 5 });
-
-    state.quoteCount = 5;
-    expect(await checkQuoteLimit()).toEqual({ allowed: false, used: 5, limit: 5 });
-
-    state.quoteCount = 6;
     expect((await checkQuoteLimit()).allowed).toBe(false);
   });
 
-  it("counts from the IST month boundary, not server-local midnight", async () => {
+  it("counts only active deal-room statuses (accepted/expired free a slot)", async () => {
     state.quoteCount = 0;
     const { checkQuoteLimit } = await import("@/lib/plan-gates");
     await checkQuoteLimit();
-    // IST month start = 18:30 UTC on the last day of the previous month.
-    expect(state.countSince).toMatch(/T18:30:00\.000Z$/);
+    expect(state.countSince).toBe("draft,sent,opened,changes_requested");
   });
 
   it("paid plans are not blocked at free-tier volumes", async () => {
@@ -199,10 +205,10 @@ describe("checkQuoteLimit — monthly boundary", () => {
 
   it("expired paid user is held to the free limit", async () => {
     state.profile = { plan: "growth", plan_expiry: past(), subscription_status: "active" };
-    state.quoteCount = 5;
+    state.quoteCount = 3;
     const { checkQuoteLimit } = await import("@/lib/plan-gates");
     const result = await checkQuoteLimit();
-    expect(result).toEqual({ allowed: false, used: 5, limit: 5 });
+    expect(result).toEqual({ allowed: false, used: 3, limit: 3 });
   });
 });
 
@@ -283,7 +289,7 @@ describe("POST /api/ai/generate — plan gate enforcement", () => {
     expect(state.aiCalls).toBe(0);
   });
 
-  it("active growth user can generate", async () => {
+  it("active legacy growth (pro) user can generate", async () => {
     state.profile = { plan: "growth", plan_expiry: future(), subscription_status: "active" };
     const { POST } = await import("@/app/api/ai/generate/route");
     const response = await POST(aiRequest());

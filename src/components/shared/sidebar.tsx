@@ -6,8 +6,8 @@ import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { Logo } from "@/components/shared/logo";
 import { cn } from "@/lib/utils";
-import { PLAN_LIMITS } from "@/lib/plan-limits";
-import type { PlanTier } from "@/lib/plan-limits";
+import { limitsForPlan } from "@/lib/plan-limits";
+import { PLANS, normalizePlanId } from "@/lib/plans";
 import {
   LayoutDashboard,
   FileText,
@@ -51,17 +51,15 @@ export function Sidebar({ isOpen, onToggle }: SidebarProps) {
         .then(({ data }) => {
           if (cancelled || !data) return;
           const plan = data.plan || "free";
-          setShowAdmin(plan === "pro" || plan === "enterprise");
-          const limit = (PLAN_LIMITS[plan as PlanTier] ?? PLAN_LIMITS.free).quotes_per_month;
+          setShowAdmin(["pro", "studio", "enterprise", "growth"].includes(plan));
+          const limit = limitsForPlan(plan).active_deal_rooms;
           setProfile({ plan, used: data.monthly_quote_count || 0, limit });
         });
     });
     return () => { cancelled = true; };
   }, [supabase]);
 
-  const planLabel = profile?.plan === "free" || !profile?.plan ? "Free" :
-    profile?.plan === "growth" ? "Growth" :
-    profile?.plan === "pro" ? "Pro" : "Enterprise";
+  const planLabel = PLANS[normalizePlanId(profile?.plan)].name;
 
   return (
     <>
@@ -125,7 +123,7 @@ export function Sidebar({ isOpen, onToggle }: SidebarProps) {
             <div className="flex-1 truncate">
               <p className="font-medium">{profile ? `${planLabel} Plan` : "Free Plan"}</p>
               <p className="text-xs text-muted-foreground">
-                {profile ? (profile.limit >= 99999 ? `${profile.used} quotes this month · unlimited plan` : `${profile.used}/${profile.limit} quotes this month`) : "Loading..."}
+                {profile ? (profile.limit >= 99999 ? `${profile.used} quotes this month · unlimited deal rooms` : `${profile.limit} active deal rooms on Free`) : "Loading..."}
               </p>
             </div>
           </div>

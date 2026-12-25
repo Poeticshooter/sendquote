@@ -209,10 +209,10 @@ describe("Plan Gates", () => {
   it("has correct plan limits for all tiers", async () => {
     const { PLAN_LIMITS } = await import("@/lib/plan-limits");
     
-    expect(PLAN_LIMITS.free.quotes_per_month).toBe(5);
-    expect(PLAN_LIMITS.growth.quotes_per_month).toBe(99999);
-    expect(PLAN_LIMITS.pro.quotes_per_month).toBe(99999);
-    expect(PLAN_LIMITS.enterprise.quotes_per_month).toBe(999999);
+    expect(PLAN_LIMITS.free.active_deal_rooms).toBe(3);
+    expect(PLAN_LIMITS.pro.active_deal_rooms).toBe(99999);
+    expect(PLAN_LIMITS.studio.active_deal_rooms).toBe(99999);
+    expect(PLAN_LIMITS.enterprise.active_deal_rooms).toBe(999999);
   });
 
   it("free plan has limited access", async () => {
@@ -225,20 +225,24 @@ describe("Plan Gates", () => {
     expect(canAccess("api_access", "free")).toBe(false);
   });
 
-  it("growth plan has AI generation and CRM sync", async () => {
+  it("pro plan has AI generation and CRM sync", async () => {
     const { canAccess } = await import("@/lib/plan-limits");
     
-    expect(canAccess("ai_generation", "growth")).toBe(true);
-    expect(canAccess("crm_sync", "growth")).toBe(true);
-    expect(canAccess("approval_workflows", "growth")).toBe(true);
+    expect(canAccess("ai_generation", "pro")).toBe(true);
+    expect(canAccess("crm_sync", "pro")).toBe(true);
+    expect(canAccess("approval_workflows", "pro")).toBe(false); // approvals are Studio
+    expect(canAccess("approval_workflows", "studio")).toBe(true);
   });
 
-  it("pro plan has API access and custom branding", async () => {
+  it("studio plan has API access, branding and contracts; pro has branding only", async () => {
     const { canAccess } = await import("@/lib/plan-limits");
-    
-    expect(canAccess("api_access", "pro")).toBe(true);
+
+    expect(canAccess("api_access", "studio")).toBe(true);
+    expect(canAccess("custom_branding", "studio")).toBe(true);
+    expect(canAccess("contract_automation", "studio")).toBe(true);
     expect(canAccess("custom_branding", "pro")).toBe(true);
-    expect(canAccess("contract_automation", "pro")).toBe(true);
+    expect(canAccess("api_access", "pro")).toBe(false);
+    expect(canAccess("contract_automation", "pro")).toBe(false);
   });
 
   it("enterprise plan has all features", async () => {

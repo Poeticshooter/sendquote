@@ -18,8 +18,8 @@ test.describe("Core Public Pages", () => {
     const response = await page.goto("/pricing");
     expect(response?.status()).toBe(200);
     await expect(page.locator("h1")).toContainText("Pricing");
-    await expect(page.locator("text=Starter").first()).toBeVisible();
-    await expect(page.locator("text=Growth").first()).toBeVisible();
+    await expect(page.locator("text=Free").first()).toBeVisible();
+    await expect(page.locator("text=Pro").first()).toBeVisible();
     await expect(page.locator("text=Pro").first()).toBeVisible();
   });
 });

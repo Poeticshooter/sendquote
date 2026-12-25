@@ -137,29 +137,34 @@ describe("POST /api/payments/razorpay — payload contract", () => {
 
     // Unauthenticated plan purchase is refused.
     state.user = null;
-    expect((await POST(paymentRequest({ purpose: "plan", plan: "growth" }))).status).toBe(401);
+    expect((await POST(paymentRequest({ purpose: "plan", plan: "pro" }))).status).toBe(401);
 
     // purpose=plan without a plan, or with a non-purchasable plan, is invalid.
     state.user = { id: "seller-1" };
     expect((await POST(paymentRequest({ purpose: "plan" }))).status).toBe(400);
     expect((await POST(paymentRequest({ purpose: "plan", plan: "enterprise" }))).status).toBe(400);
+    // Retired pre-rebuild plan id is not purchasable anymore.
+    expect((await POST(paymentRequest({ purpose: "plan", plan: "growth" }))).status).toBe(400);
+    // Founding price without founder allowlisting is refused, not repriced.
+    expect((await POST(paymentRequest({ purpose: "plan", plan: "pro", founding: true }))).status).toBe(403);
     expect(fetchMock).not.toHaveBeenCalled();
 
-    // Buyer tries to name their own price (₹1) for Growth (₹499).
+    // Buyer tries to name their own price (₹1) for Pro (₹999).
     const response = await POST(
-      paymentRequest({ purpose: "plan", plan: "growth", amount: 100 }),
+      paymentRequest({ purpose: "plan", plan: "pro", amount: 100 }),
     );
     expect(response.status).toBe(200);
     const sent = JSON.parse(fetchMock.mock.calls[0][1].body);
-    expect(sent.amount).toBe(49900); // ₹499 in paise, from plans.ts
-    expect(sent.notes).toMatchObject({ purpose: "plan", plan: "growth", user_id: "seller-1" });
+    expect(sent.amount).toBe(99900); // ₹999 in paise, from plans.ts
+    expect(sent.notes).toMatchObject({ purpose: "plan", plan: "pro", billing_cycle: "monthly", user_id: "seller-1" });
 
     const recorded = state.inserts.find((i) => i.table === "subscriptions");
     expect(recorded?.payload).toMatchObject({
       user_id: "seller-1",
       razorpay_order_id: "order_test_123",
-      plan_type: "growth",
-      amount: 499,
+      plan_type: "pro",
+      billing_cycle: "monthly",
+      amount: 999,
       status: "pending", // activation only after verified payment
     });
   });
@@ -387,7 +392,8 @@ describe("POST /api/payments/razorpay/verify — plan activation contract", () =
   beforeEach(() => {
     state.user = { id: "seller-1" };
     state.subscription = {
-      id: "sub-1", user_id: "seller-1", plan_type: "growth",
+      id: "sub-1", user_id: "seller-1", plan_type: "growth", // legacy in-flight order
+      billing_cycle: "monthly",
       amount: 499, status: "pending", razorpay_payment_id: null,
     };
     state.profile = { plan: "free", plan_expiry: null };
@@ -445,7 +451,7 @@ describe("POST /api/payments/razorpay/verify — plan activation contract", () =
     const response = await POST(verifyRequest(signedBody()));
     expect(response.status).toBe(200);
     const body = await response.json();
-    expect(body.plan).toBe("growth");
+    expect(body.plan).toBe("pro"); // legacy growth order activates as pro
     expect(body.already_active).toBe(false);
     const expiry = new Date(body.plan_expiry).getTime();
     expect(expiry).toBeGreaterThan(before + 29 * 86_400_000);
@@ -453,7 +459,7 @@ describe("POST /api/payments/razorpay/verify — plan activation contract", () =
 
     const profileUpdate = state.updates.find((u) => u.table === "profiles");
     expect(profileUpdate?.payload).toMatchObject({
-      plan: "growth", subscription_status: "active", plan_expiry: body.plan_expiry,
+      plan: "pro", subscription_status: "active", plan_expiry: body.plan_expiry,
     });
     const subUpdate = state.updates.find((u) => u.table === "subscriptions");
     expect(subUpdate?.payload).toMatchObject({
@@ -504,7 +510,7 @@ describe("POST /api/payments/razorpay/verify — plan activation contract", () =
     fetchMock.mockResolvedValue(payment({ currency: "USD" }));
     expect((await POST(verifyRequest(signedBody()))).status).toBe(400);
 
-    fetchMock.mockResolvedValue(payment({ amount: 100 })); // paid ₹1 for ₹499 plan
+    fetchMock.mockResolvedValue(payment({ amount: 100 })); // paid ₹1 for the plan
     expect((await POST(verifyRequest(signedBody()))).status).toBe(400);
 
     expect(state.updates).toHaveLength(0);

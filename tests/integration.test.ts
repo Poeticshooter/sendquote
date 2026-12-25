@@ -185,17 +185,17 @@ describe("AI Provider Chain", () => {
 describe("Plan Gates", () => {
   it("free plan has 5 quotes per month", async () => {
     const { PLAN_LIMITS } = await import("@/lib/plan-gates");
-    expect(PLAN_LIMITS.free.quotes_per_month).toBe(5);
+    expect(PLAN_LIMITS.free.active_deal_rooms).toBe(3);
   });
 
-  it("growth plan has unlimited quotes per month", async () => {
+  it("pro plan has unlimited active deal rooms", async () => {
     const { PLAN_LIMITS } = await import("@/lib/plan-gates");
-    expect(PLAN_LIMITS.growth.quotes_per_month).toBe(99999);
+    expect(PLAN_LIMITS.pro.active_deal_rooms).toBe(99999);
   });
 
   it("pro plan has unlimited quotes", async () => {
     const { PLAN_LIMITS } = await import("@/lib/plan-gates");
-    expect(PLAN_LIMITS.pro.quotes_per_month).toBe(99999);
+    expect(PLAN_LIMITS.studio.active_deal_rooms).toBe(99999);
   });
 
   it("enterprise plan has team members", async () => {

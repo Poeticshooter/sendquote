@@ -6,7 +6,7 @@ export async function GET() {
   return NextResponse.json({
     name: "SendQuote — AI-Powered Quoting for Indian Businesses",
     short_name: "SendQuote",
-    description: "Create GST-ready quotes in 60 seconds with AI. Send interactive deal rooms, collect e-signatures, and close deals faster.",
+    description: "Draft GST-ready quotes with AI in about a minute with AI. Send interactive deal rooms, collect e-signatures, and collect e-signatures and Razorpay payments from one link.",
     start_url: "/",
     display: "standalone",
     display_override: ["window-controls-overlay", "standalone"],

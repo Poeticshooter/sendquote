@@ -8,6 +8,7 @@ import { CookieConsent } from "@/components/shared/cookie-consent";
 import { SkipNav } from "@/components/shared/skip-nav";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { FormbricksProvider } from "@/components/shared/formbricks-provider";
+import { PUBLIC_PLANS } from "@/lib/plans";
 
 const interSans = Inter({ variable: "--font-sans", subsets: ["latin"], display: "swap" });
 const jetbrainsMono = JetBrains_Mono({ variable: "--font-mono", subsets: ["latin"], display: "swap" });
@@ -20,20 +21,20 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   title: { default: "SendQuote — AI-Powered Quoting for Indian Businesses", template: "%s | SendQuote" },
-  description: "SendQuote helps Indian businesses create GST-ready quotes in 60 seconds. AI-powered quoting, e-signature, buyer tracking, and CRM sync in one platform.",
+  description: "SendQuote helps Indian businesses draft GST-ready quotes with AI, send interactive deal rooms, collect e-signatures and accept Razorpay payments. Free Starter plan: 5 quotes + 5 AI generations/month.",
   keywords: ["quote software India", "GST invoice generator", "AI quotes", "quoting platform", "e-signature", "quotation software", "Indian business tools", "SendQuote", "quote maker India", "proposal software", "sales quoting software"],
   metadataBase: new URL("https://sendquote.in"),
   authors: [{ name: "SendQuote" }], creator: "SendQuote", publisher: "SendQuote", category: "Business Tools",
   openGraph: {
     title: "SendQuote — AI-Powered Quoting for Indian Businesses",
-    description: "Create GST-ready quotes in 60 seconds with AI. Send interactive deal rooms, collect e-signatures, close deals faster.",
+    description: "Draft GST-ready quotes with AI in about a minute. Send interactive deal rooms, collect e-signatures and Razorpay payments from one link.",
     url: "https://sendquote.in", siteName: "SendQuote", locale: "en_IN", type: "website",
     images: [{ url: "https://sendquote.in/og-image.webp", width: 1200, height: 630, alt: "SendQuote - AI Quote Generation Platform" }],
   },
   twitter: {
     card: "summary_large_image", site: "@sendquote", creator: "@sendquote",
     title: "SendQuote — AI-Powered Quoting for Indian Businesses",
-    description: "Create GST-ready quotes in 60 seconds with AI. Send interactive deal rooms, collect e-signatures, close deals faster.",
+    description: "Draft GST-ready quotes with AI in about a minute. Send interactive deal rooms, collect e-signatures and Razorpay payments from one link.",
     images: ["https://sendquote.in/og-image.webp"],
   },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-video-preview": -1, "max-image-preview": "large", "max-snippet": -1 } },
@@ -62,12 +63,19 @@ const jsonLd = {
     {
       "@type": "SoftwareApplication", "@id": "https://sendquote.in/#software",
       name: "SendQuote", applicationCategory: "BusinessApplication", operatingSystem: "Web",
-      offers: [
-        { "@type": "Offer", price: "0", priceCurrency: "INR", name: "Starter", description: "Free plan with 5 quotes/month. Includes e-signature and basic templates." },
-        { "@type": "Offer", price: "499", priceCurrency: "INR", name: "Growth (monthly)", description: "Unlimited quotes, AI generation, CRM sync, buyer chat, and approvals." },
-        { "@type": "Offer", price: "4990", priceCurrency: "INR", name: "Growth (annual)", description: "Unlimited quotes, AI generation, CRM sync, buyer chat, and approvals." },
-        { "@type": "Offer", price: "16499", priceCurrency: "INR", name: "Pro (annual)", description: "Everything in Growth plus branded deal rooms, API access, and contract automation." },
-      ],
+      // Derived from src/lib/plans.ts — the pricing single source of truth.
+      offers: PUBLIC_PLANS.flatMap((plan) => [
+        {
+          "@type": "Offer", price: String(plan.monthlyInr), priceCurrency: "INR",
+          name: `${plan.name} (monthly)`, description: plan.features.join(", "),
+        },
+        ...(plan.annualInr
+          ? [{
+              "@type": "Offer", price: String(plan.annualInr), priceCurrency: "INR",
+              name: `${plan.name} (annual)`, description: plan.features.join(", "),
+            }]
+          : []),
+      ]),
       featureList: ["AI quote generation", "Interactive deal rooms", "Buyer intent tracking", "E-signature", "GST invoices", "CRM integration", "Approval workflows", "Team collaboration"],
       screenshot: "https://sendquote.in/og-image.webp",
       softwareVersion: "2.0",

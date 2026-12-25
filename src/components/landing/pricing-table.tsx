@@ -9,6 +9,7 @@ import {
   PUBLIC_PLANS,
   PRICING_NOTES,
   ANNUAL_SAVING_LABEL,
+  FOUNDING_OFFER,
   annualPerMonthInr,
   annualSavingInr,
   formatInr,
@@ -28,12 +29,26 @@ export function PricingTable() {
     <section className="border-t border-border px-4 py-24 sm:px-6 lg:px-8" id="pricing">
       <div className="mx-auto max-w-7xl">
         <m.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="mx-auto max-w-2xl text-center">
-          <h2 className="text-3xl font-bold tracking-tight sm:text-4xl text-foreground">Simple, Transparent Pricing</h2>
+          <h2 className="text-3xl font-bold tracking-tight sm:text-4xl text-foreground">Pricing for studios, not per seat</h2>
           <p className="mt-4 text-lg text-muted-foreground">
-            Start free — 5 quotes and 5 AI generations every month, no card required.
-            Upgrade when you outgrow it. Prices are per workspace, seats included.
+            Start free with 3 active deal rooms, no card required. Pro and Studio are
+            per studio workspace with seats included — monthly billing, cancel anytime.
           </p>
         </m.div>
+
+        {/* Founding offer */}
+        <div className="mx-auto mt-10 max-w-3xl rounded-2xl border border-primary/30 bg-primary/5 p-6 text-center">
+          <p className="text-sm font-semibold text-primary">{FOUNDING_OFFER.headline}</p>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+            Pro at <strong className="text-foreground">{formatInr(FOUNDING_OFFER.monthlyInr)}/mo locked for {FOUNDING_OFFER.lockMonths} months</strong>,
+            plus free rate-card setup (normally {formatInr(FOUNDING_OFFER.setupFeeInr)}): we load your
+            rates and rebuild your last quote with you.{" "}
+            <Link href="/demo" className="font-medium text-primary hover:underline">
+              Claim it with a free demo
+            </Link>{" "}
+            — founding pricing is applied after a quick call, not at self-serve checkout.
+          </p>
+        </div>
 
         {/* Billing Toggle */}
         <div className="mt-10 flex items-center justify-center">

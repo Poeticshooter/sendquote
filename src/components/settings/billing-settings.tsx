@@ -9,30 +9,17 @@ import { toast } from "sonner";
 import { Check, Loader2 } from "lucide-react";
 import type { RazorpaySuccessResponse } from "@/lib/types/razorpay";
 import type { PlanType, Profile } from "@/types";
+import { PUBLIC_PLANS, FOUNDING_OFFER, formatInr, annualPerMonthInr, normalizePlanId } from "@/lib/plans";
 
-const plans = [
-  {
-    id: "free", name: "Starter", price: "Free", limit: "5 quotes/month",
-    features: ["5 quotes/month", "Basic templates", "E-signature", "Buyer tracking", "PDF export"],
-    popular: false,
-  },
-  {
-    id: "growth", name: "Growth", price: "₹499", limit: "Unlimited quotes",
-    features: ["Unlimited quotes", "AI quote generation", "CRM sync", "Approval workflows", "Smart follow-ups", "In-quote chat", "Priority support"],
-    popular: true,
-  },
-  {
-    id: "pro", name: "Pro", price: "₹999", limit: "Unlimited quotes",
-    features: ["Everything in Growth", "Deal Room with portal", "Win/loss analytics", "Contract automation", "Custom branding", "API access", "Multi-team governance", "Dedicated support"],
-    popular: false,
-  },
-];
+// Prices/features come from src/lib/plans.ts — never hard-code them here.
+const plans = PUBLIC_PLANS;
 
 export function BillingSettings() {
   const supabase = createClient();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
   const [processing, setProcessing] = useState(false);
+  const [billingCycle, setBillingCycle] = useState<"monthly" | "annual">("monthly");
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data: { user } }) => {
@@ -48,7 +35,7 @@ export function BillingSettings() {
     if (!profile) return;
     // Free is current plan, nothing to do
     if (planId === "free") {
-      toast.info("You&apos;re already on the Starter plan.");
+      toast.info("You are on the Free plan. Pick Pro or Studio to upgrade.");
       return;
     }
 
@@ -59,7 +46,7 @@ export function BillingSettings() {
       const res = await fetch("/api/payments/razorpay", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ purpose: "plan", plan: planId, currency: "INR" }),
+        body: JSON.stringify({ purpose: "plan", plan: planId, billing_cycle: billingCycle, currency: "INR" }),
       });
       const data = await res.json();
       if (!res.ok || !data.success) {
@@ -132,7 +119,7 @@ export function BillingSettings() {
         <CardHeader>
           <CardTitle>Current Plan</CardTitle>
           <CardDescription>
-            You&apos;re on the <span className="font-medium text-foreground capitalize">{profile?.plan || "free"}</span> plan
+            You&apos;re on the <span className="font-medium text-foreground capitalize">{normalizePlanId(profile?.plan)}</span> plan
             <Badge variant="outline" className="ml-2">
               {profile?.subscription_status === "active" ? "Active" : "Free"}
             </Badge>
@@ -140,24 +127,47 @@ export function BillingSettings() {
         </CardHeader>
       </Card>
 
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="inline-flex items-center rounded-lg border border-border bg-muted/20 p-1">
+          {(["monthly", "annual"] as const).map((cycle) => (
+            <button
+              key={cycle}
+              onClick={() => setBillingCycle(cycle)}
+              className={`rounded-md px-4 py-2 text-sm font-medium capitalize transition-colors ${billingCycle === cycle ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}
+            >
+              {cycle}{cycle === "annual" ? " (save 20%)" : ""}
+            </button>
+          ))}
+        </div>
+        <p className="text-xs text-muted-foreground">
+          Founding Pune studios: Pro {formatInr(FOUNDING_OFFER.monthlyInr)}/mo locked {FOUNDING_OFFER.lockMonths} months is
+          applied by us after your demo call — it is not a self-serve checkout price.
+        </p>
+      </div>
+
       <div className="grid gap-4 md:grid-cols-3">
         {plans.map((plan) => {
-          const isCurrent = profile?.plan === plan.id;
+          const isCurrent = normalizePlanId(profile?.plan) === plan.id;
           return (
-            <Card key={plan.id} className={`relative ${plan.popular ? "border-[#00D4AA]/30" : ""} ${isCurrent ? "ring-1 ring-[#00D4AA]/50" : ""}`}>
-              {plan.popular && !isCurrent && (
+            <Card key={plan.id} className={`relative ${plan.featured ? "border-[#00D4AA]/30" : ""} ${isCurrent ? "ring-1 ring-[#00D4AA]/50" : ""}`}>
+              {plan.featured && !isCurrent && (
                 <div className="absolute -top-3 left-1/2 -translate-x-1/2 z-10 rounded-full bg-gradient-to-r from-[#00D4AA] to-[#06D6A0] px-3 py-0.5 text-[10px] font-semibold text-black">
                   Popular
                 </div>
               )}
               <CardHeader>
                 <CardTitle className="text-lg">{plan.name}</CardTitle>
-                <CardDescription>{plan.limit}</CardDescription>
+                <CardDescription>{plan.description}</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
-                <p className="text-3xl font-bold text-foreground">{plan.price}<span className="text-sm font-normal text-muted-foreground">{plan.id !== "free" ? "/mo" : ""}</span></p>
+                <p className="text-3xl font-bold text-foreground">
+                  {plan.monthlyInr === 0 ? "Free" : formatInr(billingCycle === "annual" ? annualPerMonthInr(plan) : plan.monthlyInr)}
+                  <span className="text-sm font-normal text-muted-foreground">
+                    {plan.monthlyInr === 0 ? "" : billingCycle === "annual" ? `/mo billed annually (${formatInr(plan.annualInr)}/yr)` : "/mo"}
+                  </span>
+                </p>
                 <ul className="space-y-2">
-                  {plan.features.map((f) => (
+                  {plan.features.slice(0, 8).map((f) => (
                     <li key={f} className="flex items-start gap-2 text-sm text-muted-foreground">
                       <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
                       {f}
@@ -166,7 +176,7 @@ export function BillingSettings() {
                 </ul>
                 <Button
                   className="w-full"
-                  variant={isCurrent ? "outline" : plan.popular ? "default" : "outline"}
+                  variant={isCurrent ? "outline" : plan.featured ? "default" : "outline"}
                   onClick={() => handleUpgrade(plan.id as PlanType)}
                   disabled={isCurrent || processing}
                 >

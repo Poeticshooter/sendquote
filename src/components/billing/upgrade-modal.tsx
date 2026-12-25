@@ -12,9 +12,9 @@ interface UpgradeModalProps {
 
 const TRIGGER_COPY = {
   quote_limit: {
-    title: "You've hit your monthly quote limit",
-    subtitle: "You&apos;re using SendQuote more than most new users.",
-    highlight: "Upgrade to send unlimited quotes and see when clients open them.",
+    title: "You have used all 3 free deal rooms",
+    subtitle: "Your studio is quoting real clients — that is the point of the free plan.",
+    highlight: "Upgrade to Pro for unlimited deal rooms, your own branding, view alerts and follow-up reminders.",
   },
   invoice_limit: {
     title: "Invoice limit reached",
@@ -67,7 +67,7 @@ export function UpgradeModal({ isOpen, onClose, trigger, featureName }: UpgradeM
         </div>
 
         <div className="space-y-3 mb-6 text-sm text-zinc-600 dark:text-zinc-400">
-          {PLANS.growth.features.slice(0, 6).map((feature) => (
+          {PLANS.pro.features.slice(0, 6).map((feature) => (
             <div key={feature} className="flex items-center gap-2">
               <span className="text-primary">✅</span> {feature}
             </div>
@@ -79,7 +79,7 @@ export function UpgradeModal({ isOpen, onClose, trigger, featureName }: UpgradeM
           className="block w-full text-center py-3 px-4 bg-primary hover:bg-primary/90 text-white font-semibold rounded-xl transition-colors"
           onClick={onClose}
         >
-          Upgrade to Growth — {formatInr(PLANS.growth.monthlyInr)}/month
+          Upgrade to Pro — {formatInr(PLANS.pro.monthlyInr)}/month
         </Link>
 
         <button

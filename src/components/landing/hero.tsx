@@ -2,14 +2,15 @@
 
 import { m } from "@/components/shared/motion-client";
 import Link from "next/link";
-import { ArrowRight, Sparkles, TrendingUp, Clock, Zap } from "lucide-react";
+import { ArrowRight, Sparkles, Eye, FileSignature, IndianRupee } from "lucide-react";
+import { FOUNDING_OFFER, formatInr } from "@/lib/plans";
 
 // Honest product facts only — no unsourced outcome stats. When pilot
 // results exist, replace these with measured numbers + source/date.
 const stats = [
-  { icon: Clock, label: "Free AI quote generations, every month", value: "5" },
-  { icon: TrendingUp, label: "Growth plan, up to 5 seats included", value: "₹499/mo" },
-  { icon: Zap, label: "Quote, e-sign & Razorpay payment in one link", value: "1 link" },
+  { icon: Eye, label: "See the moment your client opens the quote", value: "View alerts" },
+  { icon: FileSignature, label: "E-sign on the same link — no printing, no scanning", value: "1 link" },
+  { icon: IndianRupee, label: `Founding Pro for the first ${FOUNDING_OFFER.studioCap} Pune studios, locked ${FOUNDING_OFFER.lockMonths} months`, value: `${formatInr(FOUNDING_OFFER.monthlyInr)}/mo` },
 ];
 
 export function Hero() {
@@ -30,7 +31,7 @@ export function Hero() {
           >
             <span className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-4 py-1.5 text-xs font-medium text-primary mb-8">
               <Sparkles className="h-3.5 w-3.5" />
-              AI-Powered Quoting for Indian Businesses
+              Quote-to-close for interior design-and-build studios · Pune East first
             </span>
           </m.div>
 
@@ -39,13 +40,11 @@ export function Hero() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1, duration: 0.6 }}
           >
-            <h1 className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-bold tracking-tight leading-[0.95]">
-              <span className="text-foreground">Close Deals </span>
+            <h1 className="text-4xl sm:text-6xl md:text-7xl font-bold tracking-tight leading-[1.02]">
+              <span className="text-foreground">Send a signed, advance-paid interior quote </span>
               <span className="bg-gradient-to-r from-[#00D4AA] via-[#06D6A0] to-[#7C3AED] bg-clip-text text-transparent">
-                Instantly
+                on WhatsApp today
               </span>
-              <br />
-              <span className="text-foreground/30">Not in Weeks</span>
             </h1>
           </m.div>
 
@@ -53,12 +52,13 @@ export function Hero() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2, duration: 0.6 }}
-            className="mt-6 text-lg text-muted-foreground max-w-xl mx-auto leading-relaxed"
+            className="mt-6 text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed"
           >
-            Describe the job, AI drafts a GST-ready quote, and your client reviews,
-            negotiates, e-signs and pays from one deal-room link.
+            Room-wise BOQ from your own rate card (or your Excel), one WhatsApp link
+            where the client toggles options, e-signs and pays the UPI booking
+            advance — with follow-ups that do not depend on you remembering.
             <br />
-            <span className="text-foreground/80 font-medium">From conversation to contract — quote, sign and get paid from one link.</span>
+            <span className="text-foreground/80 font-medium">Built for owner-operated studios of 2–15 people. Not a lead marketplace.</span>
           </m.p>
 
           <m.div
@@ -68,19 +68,24 @@ export function Hero() {
             className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4"
           >
             <Link
-              href="/signup"
+              href="/demo"
               className="group inline-flex h-12 items-center justify-center rounded-xl bg-primary px-7 text-sm font-semibold text-primary-foreground hover:bg-primary/90 hover:shadow-lg hover:shadow-primary/20 transition-all duration-300"
             >
-              Start Closing Deals Faster
+              Get your last quote rebuilt free
               <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
             </Link>
             <Link
-              href="/pricing"
+              href="/signup"
               className="inline-flex h-12 items-center justify-center rounded-xl border border-border bg-muted/20 px-7 text-sm font-medium text-muted-foreground hover:bg-white/[0.06] hover:text-white transition-all"
             >
-              See Pricing
+              Start free — 3 deal rooms
             </Link>
           </m.div>
+          <p className="mt-4 text-xs text-muted-foreground">
+            No card required. Founding offer: first {FOUNDING_OFFER.studioCap} Pune studios get Pro at{" "}
+            {formatInr(FOUNDING_OFFER.monthlyInr)}/mo locked {FOUNDING_OFFER.lockMonths} months + free
+            rate-card setup (normally {formatInr(FOUNDING_OFFER.setupFeeInr)}).
+          </p>
         </div>
 
         {/* Stats */}
@@ -88,7 +93,7 @@ export function Hero() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.6 }}
-          className="mt-20 grid grid-cols-1 gap-3 sm:grid-cols-3 max-w-2xl mx-auto"
+          className="mt-16 grid grid-cols-1 gap-3 sm:grid-cols-3 max-w-3xl mx-auto"
         >
           {stats.map((stat, i) => (
             <m.div

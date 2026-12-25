@@ -10,6 +10,7 @@ import { m } from "@/components/shared/motion-client";
 
 const navLinks = [
   { href: "/features", label: "Features" },
+  { href: "/demo", label: "Free Demo" },
   { href: "/pricing", label: "Pricing" },
   { href: "/comparisons", label: "Comparisons" },
   { href: "/about", label: "About" },
@@ -42,7 +43,7 @@ export function Navbar() {
         <div className="hidden md:flex items-center gap-3">
           <ThemeToggle />
           <Link href="/login" className={buttonVariants({ variant: "ghost", className: "text-muted-foreground hover:text-foreground" })}>Sign In</Link>
-          <Link href="/signup" className="inline-flex h-9 items-center justify-center rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 transition-all">Get Started</Link>
+          <Link href="/demo" className="inline-flex h-9 items-center justify-center rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 transition-all">Free Demo</Link>
         </div>
 
         <button className="md:hidden rounded-lg p-2 text-muted-foreground hover:bg-muted/30 transition-colors duration-200" onClick={() => setMobileOpen(!mobileOpen)} aria-label="Toggle navigation menu" aria-expanded={mobileOpen}>
@@ -63,7 +64,7 @@ export function Navbar() {
             ))}
             <hr className="border-border my-2" />
             <Link href="/login" className="rounded-lg px-3 py-2 text-sm text-muted-foreground" onClick={() => setMobileOpen(false)}>Sign In</Link>
-            <Link href="/signup" className="rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground text-center" onClick={() => setMobileOpen(false)}>Get Started</Link>
+            <Link href="/demo" className="rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground text-center" onClick={() => setMobileOpen(false)}>Free Demo</Link>
           </nav>
         </m.div>
       )}

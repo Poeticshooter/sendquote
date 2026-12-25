@@ -47,6 +47,7 @@ export default function AdminUsersPage() {
   const planColors: Record<string, string> = {
     starter: "bg-gray-500/20 text-gray-300 border-gray-500/30",
     growth: "bg-blue-500/20 text-blue-300 border-blue-500/30",
+    studio: "bg-violet-500/20 text-violet-300 border-violet-500/30",
     pro: "bg-purple-500/20 text-purple-300 border-purple-500/30",
     enterprise: "bg-amber-500/20 text-amber-300 border-amber-500/30",
   };

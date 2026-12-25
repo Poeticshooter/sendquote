@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 const footerLinks = {
-  Product: [{ href: "/pricing", label: "Pricing" }, { href: "/#features", label: "Features" }, { href: "/changelog", label: "Changelog" }, { href: "/docs", label: "Documentation" }],
+  Product: [{ href: "/demo", label: "Free Quote Rebuild" }, { href: "/pricing", label: "Pricing" }, { href: "/features", label: "Features" }, { href: "/changelog", label: "Changelog" }, { href: "/docs", label: "Documentation" }],
   Company: [{ href: "/about", label: "About" }, { href: "/blog", label: "Blog" }, { href: "/contact", label: "Contact" }, { href: "/privacy", label: "Privacy" }, { href: "/terms", label: "Terms" }],
   Support: [{ href: "mailto:support@sendquote.in", label: "Email: support@sendquote.in" }, { href: "/faq", label: "FAQ" }, { href: "/docs", label: "Documentation" }],
 };
@@ -18,7 +18,7 @@ export function Footer() {
               </div>
               <span className="text-lg font-bold text-foreground">SendQuote</span>
             </Link>
-            <p className="mt-4 text-sm text-muted-foreground max-w-xs leading-relaxed">AI-Powered Quoting for Indian Businesses. From conversation to contract — quote, sign and get paid from one link.</p>
+            <p className="mt-4 text-sm text-muted-foreground max-w-xs leading-relaxed">Interior quotation software for design-and-build studios. Send a signed, advance-paid interior quote on WhatsApp today.</p>
           </div>
           {Object.entries(footerLinks).map(([title, links]) => (
             <div key={title}>

@@ -33,8 +33,40 @@ interface PublicQuoteViewProps {
   publicToken: string;
 }
 
+const isOptionalItem = (item: PublicQuoteItem) =>
+  item.description.trim().toLowerCase().startsWith("optional:");
+
 export function PublicQuoteView({ quote, publicToken }: PublicQuoteViewProps) {
   const [signed, setSigned] = useState(quote.status === "accepted");
+  // Optional add-on lines ("Optional: …") can be toggled to preview the
+  // total with/without them. This is a preview only: the signed total
+  // stays the quote total until the studio confirms a revised quote —
+  // the warning below the totals says so explicitly.
+  const [excludedOptional, setExcludedOptional] = useState<Set<string>>(new Set());
+  const items = quote.quote_items ?? [];
+  const hasOptional = items.some(isOptionalItem);
+  const excludedAmount = items
+    .filter((item) => excludedOptional.has(item.id))
+    .reduce((sum, item) => sum + Number(item.amount), 0);
+  const gstRate = Number(quote.gst_rate) || 0;
+  const previewDiffers = excludedAmount > 0;
+  // Untouched quote: show the stored amounts exactly (discounts etc.).
+  const previewSubtotal = previewDiffers
+    ? Number(quote.subtotal) - excludedAmount
+    : Number(quote.subtotal);
+  const previewGst = previewDiffers
+    ? Math.round(previewSubtotal * (gstRate / 100) * 100) / 100
+    : Number(quote.gst_amount);
+  const previewTotal = previewDiffers
+    ? previewSubtotal + previewGst
+    : Number(quote.total);
+  const toggleOptional = (id: string) =>
+    setExcludedOptional((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
   const [isExpired] = useState(() =>
     quote.status !== "accepted" &&
     (quote.status === "expired" ||
@@ -76,9 +108,24 @@ export function PublicQuoteView({ quote, publicToken }: PublicQuoteViewProps) {
             </tr>
           </thead>
           <tbody>
-            {quote.quote_items?.map((item: PublicQuoteItem) => (
-              <tr key={item.id} className="border-b border-border">
-                <td className="py-3 text-foreground/80">{item.description}</td>
+            {items.map((item: PublicQuoteItem) => (
+              <tr key={item.id} className={`border-b border-border ${excludedOptional.has(item.id) ? "opacity-45" : ""}`}>
+                <td className="py-3 text-foreground/80">
+                  {isOptionalItem(item) && !signed ? (
+                    <label className="flex items-start gap-2 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        className="mt-1 h-4 w-4 shrink-0 accent-[#00D4AA]"
+                        checked={!excludedOptional.has(item.id)}
+                        onChange={() => toggleOptional(item.id)}
+                        aria-label={`Include optional item: ${item.description}`}
+                      />
+                      <span>{item.description}</span>
+                    </label>
+                  ) : (
+                    item.description
+                  )}
+                </td>
                 <td className="py-3 text-right text-muted-foreground">{item.quantity}</td>
                 <td className="py-3 text-right text-muted-foreground">₹{Number(item.rate).toLocaleString("en-IN")}</td>
                 <td className="py-3 text-right text-foreground font-medium">₹{Number(item.amount).toLocaleString("en-IN")}</td>
@@ -87,14 +134,26 @@ export function PublicQuoteView({ quote, publicToken }: PublicQuoteViewProps) {
           </tbody>
         </table>
 
+        {hasOptional && !signed && (
+          <p className="mt-4 text-xs text-muted-foreground">
+            Tick or untick the optional items above to preview your total.
+          </p>
+        )}
         <div className="mt-6 space-y-1 text-right text-sm">
-          <p className="text-muted-foreground">Subtotal: <span className="font-medium text-foreground">₹{Number(quote.subtotal).toLocaleString("en-IN")}</span></p>
-          {Number(quote.gst_rate) > 0 && (
-            <p className="text-muted-foreground">GST ({quote.gst_rate}%): <span className="font-medium text-foreground">₹{Number(quote.gst_amount).toLocaleString("en-IN")}</span></p>
+          <p className="text-muted-foreground">Subtotal: <span className="font-medium text-foreground">₹{previewSubtotal.toLocaleString("en-IN")}</span></p>
+          {gstRate > 0 && (
+            <p className="text-muted-foreground">GST ({quote.gst_rate}%): <span className="font-medium text-foreground">₹{previewGst.toLocaleString("en-IN")}</span></p>
           )}
           <p className="text-xl font-bold text-primary border-t border-border pt-2 mt-2">
-            Total: ₹{Number(quote.total).toLocaleString("en-IN")}
+            Total: ₹{previewTotal.toLocaleString("en-IN")}
           </p>
+          {previewDiffers && (
+            <p className="text-xs text-amber-600 dark:text-amber-400 pt-1">
+              Preview only — the quote total is ₹{Number(quote.total).toLocaleString("en-IN")}.
+              Tell the studio your picks in the chat below and they will confirm a revised
+              quote before you sign, so the signed total matches your selection.
+            </p>
+          )}
         </div>
 
         {quote.notes && (

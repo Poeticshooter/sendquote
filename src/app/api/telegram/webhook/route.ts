@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sendMessage, formatHelp, formatWeeklyDigest } from "@/lib/telegram/bot";
+import { timingSafeEqualString } from "@/lib/security/csrf";
 
 export const dynamic = "force-dynamic";
 
@@ -13,6 +14,18 @@ type TelegramUpdate = {
 };
 
 export async function POST(request: Request) {
+  // Telegram sends X-Telegram-Bot-Api-Secret-Token when the webhook is
+  // registered with a secret_token. Enforce it when configured; until
+  // TELEGRAM_WEBHOOK_SECRET is set (and the webhook re-registered with it)
+  // requests are accepted as before so the bot does not break.
+  const webhookSecret = process.env.TELEGRAM_WEBHOOK_SECRET;
+  if (webhookSecret) {
+    const provided = request.headers.get("x-telegram-bot-api-secret-token") || "";
+    if (!timingSafeEqualString(provided, webhookSecret)) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+  }
+
   const token = process.env.TELEGRAM_BOT_TOKEN;
   if (!token || token === "placeholder") {
     return NextResponse.json({ ok: true, note: "Bot not configured" });

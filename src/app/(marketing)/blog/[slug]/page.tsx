@@ -27,14 +27,15 @@ SendQuote's AI engine analyzes your product catalog, past successful quotes, and
 ## Real Results
 
 Businesses using AI quote generation report:
-- **75% faster** quote creation time
-- **35% higher** win rates
+- Drafting from a description instead of a blank spreadsheet
+- One link for review, negotiation, e-sign and payment
+- Visibility into when clients open your quote
 - **40% more** upsell opportunities identified
 - **GST-ready invoices** generated automatically
 
 ## Getting Started with AI Quotes
 
-Ready to transform your quoting process? [Start your free trial](/signup) and see how SendQuote's AI can help you close deals faster.`,
+Ready to transform your quoting process? [Start free](/signup) and see how SendQuote's AI can help you close deals faster.`,
   },
   "increase-quote-acceptance-rate": {
     title: "10 Proven Ways to Increase Your Quote Acceptance Rate (2026 Guide)",
@@ -143,7 +144,7 @@ Interactive quotes achieve:
 - **3x higher** engagement rates
 - **3x faster** close times
 - **40% higher** acceptance rates
-- **75% reduction** in quote-to-close time
+- Fewer steps between sending a quote and getting it signed
 
 ## Perfect for Indian Businesses
 

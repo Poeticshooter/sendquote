@@ -37,12 +37,7 @@ export async function checkQuoteLimit(): Promise<{ allowed: boolean; used: numbe
   const plan = await getUserPlan();
   const limit = plan.limits.quotes_per_month;
 
-  // Month boundary in IST (UTC+5:30), the product's home timezone,
-  // regardless of the server's timezone.
-  const istNow = new Date(Date.now() + 5.5 * 60 * 60 * 1000);
-  const startOfMonth = new Date(Date.UTC(
-    istNow.getUTCFullYear(), istNow.getUTCMonth(), 1,
-  ) - 5.5 * 60 * 60 * 1000);
+  const startOfMonth = startOfCurrentMonthIST();
 
   const { count } = await supabase
     .from("quotes")
@@ -52,4 +47,59 @@ export async function checkQuoteLimit(): Promise<{ allowed: boolean; used: numbe
 
   const used = count || 0;
   return { allowed: used < limit, used, limit };
+}
+
+/** Month boundary in IST (UTC+5:30), the product's home timezone. */
+function startOfCurrentMonthIST(): Date {
+  const istNow = new Date(Date.now() + 5.5 * 60 * 60 * 1000);
+  return new Date(Date.UTC(
+    istNow.getUTCFullYear(), istNow.getUTCMonth(), 1,
+  ) - 5.5 * 60 * 60 * 1000);
+}
+
+/**
+ * AI generation cap. Free (Starter) includes 5 generations/month for
+ * activation; paid plans are effectively unlimited (see plans.ts).
+ * Usage is counted from analytics_events rows written by
+ * recordAiGeneration() — no extra table/migration needed, and RLS only
+ * lets a user read/insert their own rows. If counting fails we fail
+ * open (rate limiting still applies) rather than blocking activation.
+ */
+export async function checkAiGenerationLimit(): Promise<{
+  allowed: boolean; used: number; limit: number; plan: PlanTier;
+}> {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) throw new Error("Not authenticated");
+
+  const { plan, limits } = await getUserPlan();
+  const limit = limits.ai_generations_per_month;
+  if (limit >= 99999) return { allowed: true, used: 0, limit, plan };
+
+  const { count, error } = await supabase
+    .from("analytics_events")
+    .select("*", { count: "exact", head: true })
+    .eq("user_id", user.id)
+    .eq("event_type", "ai_generation")
+    .gte("created_at", startOfCurrentMonthIST().toISOString());
+
+  if (error) {
+    console.error("[plan-gates] AI usage count failed, allowing:", error.message);
+    return { allowed: true, used: 0, limit, plan };
+  }
+  const used = count || 0;
+  return { allowed: used < limit, used, limit, plan };
+}
+
+/** Record one successful AI generation against the monthly cap. */
+export async function recordAiGeneration(): Promise<void> {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return;
+  const { error } = await supabase.from("analytics_events").insert({
+    user_id: user.id,
+    event_type: "ai_generation",
+    event_data: {},
+  });
+  if (error) console.error("[plan-gates] AI usage record failed:", error.message);
 }

@@ -8,11 +8,46 @@ import {
   Sparkles,
   MessageSquare,
   ArrowRight,
-  Star,
   CheckCircle2,
 } from "lucide-react";
 
 const comparisons = [
+  {
+    slug: "vs-refrens",
+    name: "Refrens",
+    icon: IndianRupee,
+    tagline: "Closest Indian competitor — invoicing-first, proposal-light",
+    whyWins: [
+      "AI drafts the quote; deal room to negotiate & sign",
+      "Free Starter vs paid-only entry",
+      "Buyer view tracking + in-quote chat (paid)",
+      "Refrens wins on accounting breadth — we say so",
+    ],
+  },
+  {
+    slug: "vs-zoho",
+    name: "Zoho (Invoice / Books)",
+    icon: FileText,
+    tagline: "Full accounting suite — heavier than proposal closing needs",
+    whyWins: [
+      "Proposal-to-payment flow, not full books",
+      "AI drafting + negotiation in one link",
+      "₹499/mo workspace vs per-user accounting seats",
+      "Zoho wins on GST filing & accounting depth",
+    ],
+  },
+  {
+    slug: "vs-whatsapp-excel",
+    name: "WhatsApp + Excel + PDF",
+    icon: MessageSquare,
+    tagline: "The real incumbent: free, familiar, and untracked",
+    whyWins: [
+      "Know when the client opens your quote",
+      "One link to negotiate, sign and pay",
+      "GST invoice generated on acceptance",
+      "WhatsApp+Excel wins on price: it is free",
+    ],
+  },
   {
     slug: "vs-pandadoc",
     name: "PandaDoc",
@@ -24,7 +59,6 @@ const comparisons = [
       "AI-powered quoting (not just templates)",
       "INR pricing — no hidden FX fees",
     ],
-    score: "9.5",
   },
   {
     slug: "vs-proposify",
@@ -32,12 +66,11 @@ const comparisons = [
     icon: Sparkles,
     tagline: "Decent proposal tool — but no AI, no India support, no mobile app",
     whyWins: [
-      "AI generates your quote in 60 seconds",
+      "AI drafts your quote from a description",
       "Free tier vs $49/mo",
       "Deal rooms with live negotiation",
       "Full mobile experience",
     ],
-    score: "9.7",
   },
   {
     slug: "vs-qwilr",
@@ -50,7 +83,6 @@ const comparisons = [
       "GST & Razorpay natively",
       "In-quote negotiation & deal rooms",
     ],
-    score: "9.3",
   },
   {
     slug: "vs-better-proposals",
@@ -63,7 +95,6 @@ const comparisons = [
       "Deal rooms for buyer negotiation",
       "Deeper CRM integrations",
     ],
-    score: "9.6",
   },
 ];
 
@@ -78,7 +109,7 @@ export function ComparisonsGrid() {
               key={cmp.slug}
             >
               <Link href={`/comparisons/${cmp.slug}`} className="group block">
-                <div className="bg-card border border-border rounded-xl p-6 h-full transition-all duration-200 hover:border-[#00D4AA]/30 hover:shadow-[0_0_20px_rgba(0,212,170,0.08)]">
+                <div className="bg-card border border-border rounded-xl p-6 h-full transition-all duration-200 hover:border-primary/30">
                   {/* Header */}
                   <div className="flex items-start justify-between mb-4">
                     <div className="flex items-center gap-3">
@@ -90,16 +121,12 @@ export function ComparisonsGrid() {
                         <p className="text-xs text-muted-foreground mt-0.5">{cmp.tagline}</p>
                       </div>
                     </div>
-                    <div className="flex items-center gap-1 text-primary">
-                      <Star className="w-3.5 h-3.5 fill-current" />
-                      <span className="text-sm font-bold">{cmp.score}</span>
-                    </div>
                   </div>
 
-                  {/* Why SendQuote Wins */}
+                  {/* Where SendQuote Helps */}
                   <div className="border-t border-border pt-4 mt-2">
                     <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-2">
-                      Why SendQuote Wins
+                      Where SendQuote Helps
                     </p>
                     <ul className="space-y-1.5">
                       {cmp.whyWins.map((reason) => (

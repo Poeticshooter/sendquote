@@ -9,9 +9,11 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { toast } from "sonner";
-import { Plus, Trash2, ArrowLeft, Sparkles, Loader2, FileText } from "lucide-react";
+import { Plus, Trash2, ArrowLeft, Sparkles, Loader2, FileText, Upload, Download, Sofa } from "lucide-react";
 import Link from "next/link";
 import { TemplateSelector } from "@/components/templates/template-selector";
+import { INTERIOR_TEMPLATES, templateLineItems } from "@/lib/interior-boq";
+import { parseLineItemsCsv, CSV_IMPORT_TEMPLATE } from "@/lib/csv-import";
 
 
 interface LineItem {
@@ -59,6 +61,35 @@ export default function NewQuotePage() {
     }
     setShowTemplates(false);
     toast.success(`"${template.name}" template applied`);
+  }
+
+  function applyInteriorTemplate(templateId: string) {
+    const template = INTERIOR_TEMPLATES.find((t) => t.id === templateId);
+    if (!template) return;
+    setItems(templateLineItems(template));
+    setNotes(template.notes);
+    setTerms(template.terms);
+    toast.success(`"${template.name}" loaded — edit rates to your rate card before sending.`);
+  }
+
+  async function handleCsvImport(file: File) {
+    const text = await file.text();
+    const { items: imported, errors } = parseLineItemsCsv(text);
+    if (imported.length > 0) {
+      setItems(imported);
+      toast.success(`Imported ${imported.length} line item${imported.length === 1 ? "" : "s"} from CSV. Review rates before sending.`);
+    }
+    errors.slice(0, 3).forEach((e) => toast.error(e));
+    if (imported.length === 0 && errors.length === 0) toast.error("No line items found in that CSV.");
+  }
+
+  function downloadCsvTemplate() {
+    const url = URL.createObjectURL(new Blob([CSV_IMPORT_TEMPLATE], { type: "text/csv" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "sendquote-boq-import-template.csv";
+    a.click();
+    URL.revokeObjectURL(url);
   }
 
   async function generateWithAI() {
@@ -162,7 +193,7 @@ export default function NewQuotePage() {
           </Link>
           <div>
             <h2 className="text-2xl font-bold tracking-tight">New Quote</h2>
-            <p className="text-muted-foreground">Create a quote for your client.</p>
+            <p className="text-muted-foreground">Create a room-wise interior quote for your client.</p>
           </div>
         </div>
         <Button type="button" variant="outline" size="sm" className="border-border gap-2" onClick={() => setShowTemplates(!showTemplates)}>
@@ -180,6 +211,47 @@ export default function NewQuotePage() {
       )}
 
       <form onSubmit={handleSubmit} className="space-y-6">
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Sofa className="h-5 w-5 text-primary" />
+              Interior BOQ starter pack
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <p className="text-sm text-muted-foreground">
+              Room-wise BOQ with indicative Pune rate ranges (midpoint pre-filled).
+              Edit every rate to your studio rate card before sending.
+              Or import your existing Excel BOQ: in Excel use <em>Save As → CSV</em>, then import it here.
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {INTERIOR_TEMPLATES.map((t) => (
+                <Button key={t.id} type="button" variant="secondary" size="sm" onClick={() => applyInteriorTemplate(t.id)}>
+                  {t.name.replace(" (Pune)", "")}
+                </Button>
+              ))}
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <label className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-border px-3 py-2 text-sm font-medium hover:bg-muted/30">
+                <Upload className="h-4 w-4" /> Import CSV line items
+                <input
+                  type="file"
+                  accept=".csv,text/csv"
+                  className="hidden"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file) void handleCsvImport(file);
+                    e.target.value = "";
+                  }}
+                />
+              </label>
+              <Button type="button" variant="outline" size="sm" onClick={downloadCsvTemplate} className="gap-2">
+                <Download className="h-4 w-4" /> CSV template
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+
         <Card className="border-primary/20 bg-primary/5">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
@@ -194,7 +266,7 @@ export default function NewQuotePage() {
             <div className="flex gap-2">
               <input
                 className="flex-1 rounded-md border bg-background px-3 py-2 text-sm outline-none focus:border-primary"
-                placeholder='e.g. "Website redesign for a dental clinic with 5 pages and SEO"'
+                placeholder='e.g. "2BHK interiors in Kharadi — modular kitchen, wardrobes, false ceiling, painting"'
                 value={aiPrompt}
                 onChange={(e) => setAiPrompt(e.target.value)}
               />

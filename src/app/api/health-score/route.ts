@@ -32,7 +32,7 @@ export async function GET() {
     score += winRate >= 75 ? 25 : winRate >= 50 ? 18 : winRate >= 25 ? 10 : 0; // win rate
     score += Math.min(recent30d * 3, 20); // up to 20 for recency
     score += Math.min(clientCount * 2, 15); // up to 15 for clients
-    score += profile?.plan === "pro" || profile?.plan === "enterprise" ? 10 : profile?.plan === "growth" ? 5 : 0;
+    score += ["studio", "enterprise"].includes(profile?.plan) ? 10 : ["pro", "growth"].includes(profile?.plan) ? 5 : 0;
     score += profile?.monthly_quote_count && profile.monthly_quote_count > 0 ? 10 : 0;
     score = Math.min(score, 100);
 

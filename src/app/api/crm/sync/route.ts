@@ -20,11 +20,11 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Too many requests. Please wait." }, { status: 429 });
     }
 
-    // Plan gate: CRM sync is a paid (Growth+) feature.
+    // Plan gate: CRM sync is a paid (Pro+) feature.
     const { plan } = await getUserPlan();
     if (!canAccess("crm_sync", plan)) {
       return NextResponse.json(
-        { error: "CRM sync is not available on your plan. Upgrade to Growth to use it." },
+        { error: "CRM sync is not available on your plan. Upgrade to Pro to use it." },
         { status: 403 }
       );
     }

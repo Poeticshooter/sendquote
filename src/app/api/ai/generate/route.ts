@@ -17,14 +17,14 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Too many AI requests. Please wait." }, { status: 429 });
     }
 
-    // Plan gate — free Starter includes a monthly AI allowance
+    // Plan gate — Free includes a monthly AI allowance
     // (plans.ts); paid plans are unlimited. Expired plans fall back
     // to free limits inside getUserPlan().
     const aiLimit = await checkAiGenerationLimit();
     if (!aiLimit.allowed) {
       return NextResponse.json(
         {
-          error: `You've used all ${aiLimit.limit} free AI generations this month. Upgrade to Growth (${formatInr(PLANS.growth.monthlyInr)}/mo) for unlimited AI generation.`,
+          error: `You've used all ${aiLimit.limit} free AI generations this month. Upgrade to Pro (${formatInr(PLANS.pro.monthlyInr)}/mo) for unlimited AI generation.`,
           code: "ai_limit_reached",
           used: aiLimit.used,
           limit: aiLimit.limit,

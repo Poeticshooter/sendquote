@@ -14,7 +14,7 @@ BUSINESS:
 - Product: AI-powered quoting platform for Indian businesses
 - Revenue: ${process.env.VOICE_REVENUE || "Pre-revenue"}
 - Users: ${process.env.VOICE_USERS || "Early stage"}
-- Pricing: Starter (free, 5 quotes + 5 AI generations/mo), Growth (${formatInr(PLANS.growth.monthlyInr)}/mo, ${formatInr(PLANS.growth.annualInr)}/yr, 5 seats), Pro (${formatInr(PLANS.pro.monthlyInr)}/mo, ${formatInr(PLANS.pro.annualInr)}/yr, 20 seats)
+- Pricing: Free (3 active deal rooms + 5 AI generations/mo), Pro (${formatInr(PLANS.pro.monthlyInr)}/mo, ${formatInr(PLANS.pro.annualInr)}/yr, 3 seats), Studio (${formatInr(PLANS.studio.monthlyInr)}/mo, ${formatInr(PLANS.studio.annualInr)}/yr, 10 seats). Founding offer: first 50 Pune studios Pro ₹499/mo locked 12 months + free setup via /demo.
 - Stack: Next.js 16, Supabase PostgreSQL, Razorpay payments, Resend email, Groq AI
 - Deploy: GitHub push → Vercel auto-deploy
 - Tests: 86 passing (Vitest + Playwright)
@@ -60,12 +60,12 @@ export async function POST(request: NextRequest) {
     }
 
     // Plan gate: voice assistant is a paid feature. There is no dedicated
-    // voice limit key in plan-limits, so gate on paid plan (Growth+);
+    // voice limit key in plan-limits, so gate on paid plan (Pro+);
     // expired/cancelled subscriptions already fall back to free there.
     const { plan } = await getUserPlan();
     if (plan === "free") {
       return NextResponse.json(
-        { error: "Voice assistant is not available on your plan. Upgrade to Growth to use it." },
+        { error: "Voice assistant is not available on your plan. Upgrade to Pro to use it." },
         { status: 403 }
       );
     }

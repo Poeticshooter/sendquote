@@ -11,8 +11,7 @@ import { useRouter } from "next/navigation";
 import { HealthScore } from "@/components/gamification/health-score";
 import { AchievementBadges } from "@/components/gamification/achievement-badges";
 import { ReferralWidget } from "@/components/gamification/referral-widget";
-import { PLAN_LIMITS } from "@/lib/plan-limits";
-import type { PlanTier } from "@/lib/plan-limits";
+import { limitsForPlan } from "@/lib/plan-limits";
 
 export default function DashboardPage() {
   const router = useRouter();
@@ -77,7 +76,7 @@ export default function DashboardPage() {
         winRate: quotes.length > 0 ? Math.round((quotes.filter((q) => q.status === "accepted").length / quotes.length) * 100) : 0,
         recentQuotes: quotes.slice(0, 5),
         plan: profile?.plan || "free",
-        monthlyLimit: PLAN_LIMITS[profile?.plan as PlanTier]?.quotes_per_month ?? PLAN_LIMITS.free.quotes_per_month,
+        monthlyLimit: limitsForPlan(profile?.plan).active_deal_rooms,
         usedThisMonth: profile?.monthly_quote_count || 0,
       });
       setLoading(false);
@@ -149,7 +148,7 @@ export default function DashboardPage() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{data.totalQuotes}</div>
-            <p className="text-xs text-muted-foreground">{data.usedThisMonth}/{data.monthlyLimit} this month</p>
+            <p className="text-xs text-muted-foreground">{data.monthlyLimit >= 99999 ? "Unlimited deal rooms" : `${data.monthlyLimit} active deal rooms on Free`}</p>
           </CardContent>
         </Card>
         <Card>

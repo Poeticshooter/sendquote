@@ -25,8 +25,8 @@ export default function VsZohoPage() {
           ["Full accounting, inventory & ledgers", false, true, "Zoho Books wins — SendQuote is not accounting software"],
           ["GSTR filing workflows / e-invoicing", false, true, "Use Zoho/your CA for compliance filing"],
           ["CRM sync (HubSpot/Pipedrive)", true, true, "Zoho has its own CRM ecosystem"],
-          ["Flat per-workspace pricing (seats included)", true, false, "Growth ₹499/mo includes 5 seats"],
-          ["Free plan", true, true, "Zoho Invoice free tier; SendQuote Starter free with AI"],
+          ["Flat per-workspace pricing (seats included)", true, false, "Pro ₹999/mo includes 3 seats"],
+          ["Free plan", true, true, "Zoho Invoice free tier; SendQuote Free with interior BOQ + AI"],
         ],
         competitorPricing: [
           { plan: "Invoice (free tier)", price: "₹0", features: "Free invoicing tier with annual invoice limits — verify on zoho.com" },
@@ -45,7 +45,7 @@ export default function VsZohoPage() {
         ],
         faqs: [
           { q: "Can SendQuote replace Zoho Books?", a: "No — and we won't pretend otherwise. SendQuote handles proposal → negotiation → e-sign → payment → GST invoice. Books, inventory and GSTR filing still belong in Zoho/Tally with your CA." },
-          { q: "Which is cheaper for a small team?", a: "SendQuote Growth is ₹499/mo (₹4,990/yr) per workspace with 5 seats included. Zoho Books was around ₹749/mo when checked in December 2026, typically per user — verify current pricing on zoho.com. Zoho Invoice also has a free tier if invoicing is all you need." },
+          { q: "Which is cheaper for a small team?", a: "SendQuote Pro is ₹999/mo (₹9,588/yr) per studio workspace with 3 seats included. Zoho Books was around ₹749/mo when checked in December 2026, typically per user — verify current pricing on zoho.com. Zoho Invoice also has a free tier if invoicing is all you need." },
         ],
       }}
     />

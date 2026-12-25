@@ -10,6 +10,7 @@ import { Plus, FileText, MessageCircle } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { Quote } from "@/types";
+import { getWhatsAppQuoteLink } from "@/lib/share";
 
 
 
@@ -29,7 +30,7 @@ export default function QuotesPage() {
 
       supabase
         .from("quotes")
-        .select("id, client_name, quote_number, total, status, created_at, public_token", { count: "exact" })
+        .select("id, client_name, client_phone, quote_number, total, status, created_at, public_token", { count: "exact" })
         .eq("user_id", user.id)
         .order("created_at", { ascending: false })
         .range(page * PAGE_SIZE, (page + 1) * PAGE_SIZE - 1)
@@ -79,7 +80,14 @@ export default function QuotesPage() {
         <div className="space-y-3">
           {quotes.map((quote) => {
             const quoteUrl = `${window.location.origin}/q/${quote.public_token}`;
-            const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(`*Quote ${quote.quote_number}*\n\nHi ${quote.client_name}, I've sent you a quote. View & sign here:\n${quoteUrl}\n\nPowered by SendQuote`)}`;
+            const whatsappUrl = getWhatsAppQuoteLink({
+              clientName: quote.client_name,
+              businessName: "our studio",
+              quoteNumber: quote.quote_number,
+              quoteUrl,
+              total: Number(quote.total),
+              clientPhone: quote.client_phone || undefined,
+            });
 
             return (
               <div key={quote.id} className="group rounded-lg border bg-card p-4 transition-shadow hover:shadow-md">

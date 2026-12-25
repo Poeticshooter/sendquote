@@ -26,7 +26,7 @@ export default function VsRefrensPage() {
           ["Full accounting, expenses & ledgers", false, true, "Refrens wins — SendQuote is not accounting software"],
           ["GSTR reports / filing support", false, true, "Keep your CA/accounting tool for filing"],
           ["CRM sync (HubSpot/Pipedrive)", true, false, "SendQuote paid plans"],
-          ["Free plan", true, false, "Starter: 5 quotes + 5 AI generations/month"],
+          ["Free plan", true, false, "Free: 3 active deal rooms + 5 AI generations/month"],
         ],
         competitorPricing: [
           { plan: "Essential (approx.)", price: "~₹5,900/yr", features: "Invoicing/accounting for small businesses — verify current price on refrens.com" },
@@ -40,11 +40,11 @@ export default function VsRefrensPage() {
           "Proposals take hours and clients go silent after a PDF",
           "You negotiate scope/price before closing (agencies, interiors, IT)",
           "You want AI drafting plus sign-and-pay in one link",
-          "You want to start free and pay ₹499/mo only when volume grows",
+          "You want to start free and pay ₹999/mo only when deal-room volume grows",
         ],
         faqs: [
           { q: "Is SendQuote a Refrens replacement?", a: "Not for accounting. SendQuote replaces the proposal workflow (draft → negotiate → sign → pay → GST invoice). For ledgers, expenses and GSTR filing, keep Refrens/Zoho/Tally or your CA." },
-          { q: "Which is cheaper?", a: "SendQuote Starter is free (5 quotes + 5 AI generations/month); Growth is ₹499/mo or ₹4,990/yr for a 5-seat workspace. Refrens Essential was around ₹5,900/yr when checked in December 2026 — verify current pricing on their site." },
+          { q: "Which is cheaper?", a: "SendQuote Free covers 3 active deal rooms; Pro is ₹999/mo or ₹9,588/yr per studio workspace with 3 seats. Refrens Essential was around ₹5,900/yr when checked in December 2026 — verify current pricing on their site." },
         ],
       }}
     />

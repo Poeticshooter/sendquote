@@ -15,6 +15,7 @@ import { FollowUpPanel } from "@/components/quotes/follow-up-panel";
 import { DealCopilot } from "@/components/quotes/deal-copilot";
 import Link from "next/link";
 import type { Quote, QuoteItem } from "@/types";
+import { getWhatsAppQuoteLink, getWhatsAppFollowUpMessage, type FollowUpDay } from "@/lib/share";
 
 
 
@@ -220,14 +221,49 @@ export default function QuoteDetailPage() {
                     size="sm"
                     className="flex-1"
                     onClick={() => {
-                      const url = `${window.location.origin}/q/${quote.public_token}`;
-                      const text = `*Quote ${quote.quote_number}*\n\nView & sign here:\n${url}\n\nPowered by SendQuote`;
-                      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
+                      window.open(getWhatsAppQuoteLink({
+                        clientName: quote.client_name,
+                        businessName: "our studio",
+                        quoteNumber: quote.quote_number,
+                        quoteUrl: `${window.location.origin}/q/${quote.public_token}`,
+                        total: Number(quote.total),
+                        clientPhone: quote.client_phone || undefined,
+                      }), "_blank");
                     }}
                   >
                     <MessageCircle className="mr-1.5 h-4 w-4" /> Share on WhatsApp
                   </Button>
                 </div>
+                {quote.status !== "accepted" && (
+                  <div className="mt-3">
+                    <p className="text-xs text-muted-foreground mb-2">
+                      Follow-up messages (opens WhatsApp with the message ready — you tap send):
+                    </p>
+                    <div className="flex gap-2">
+                      {([1, 3, 7] as FollowUpDay[]).map((day) => (
+                        <Button
+                          key={day}
+                          variant="outline"
+                          size="sm"
+                          className="flex-1"
+                          onClick={() => {
+                            window.open(getWhatsAppFollowUpMessage({
+                              day,
+                              clientName: quote.client_name,
+                              businessName: "our studio",
+                              quoteNumber: quote.quote_number,
+                              quoteUrl: `${window.location.origin}/q/${quote.public_token}`,
+                              total: Number(quote.total),
+                              clientPhone: quote.client_phone || undefined,
+                            }), "_blank");
+                          }}
+                        >
+                          Day {day}
+                        </Button>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </CardContent>
             </Card>
           )}

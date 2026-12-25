@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { parseError } from "@/lib/api-helper";
 import { checkMemoryRateLimit } from "@/lib/rate-limit";
-import { PLAN_PRICES_PAISE } from "@/lib/payments/plan-activation";
+import { pricePaiseFor, isFoundingEligible, type BillingCycle } from "@/lib/payments/plan-activation";
 import { z } from "zod";
 
 // The payer is the client who accepted the quote, identified by the
@@ -17,7 +17,11 @@ const PaymentRequestSchema = z.object({
   // own subscription — price is decided server-side from `plan`, never
   // from a client-supplied amount.
   purpose: z.enum(["quote", "plan"]).optional().default("quote"),
-  plan: z.enum(["growth", "pro"]).optional(),
+  plan: z.enum(["pro", "studio"]).optional(),
+  billing_cycle: z.enum(["monthly", "annual"]).optional().default("monthly"),
+  // Founding price is founder-granted (server allowlist); requesting it
+  // without eligibility is rejected, never silently repriced.
+  founding: z.boolean().optional().default(false),
   quote_id: z.string().uuid("Invalid quote ID").optional(),
   public_token: z.string().uuid("Invalid public token").optional(),
   currency: z.literal("INR").optional(),
@@ -57,7 +61,7 @@ async function createRazorpayOrder(args: {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const { purpose, plan, quote_id, public_token } = PaymentRequestSchema.parse(body);
+    const { purpose, plan, billing_cycle, founding, quote_id, public_token } = PaymentRequestSchema.parse(body);
 
     if (purpose === "plan" && plan) {
       const supabase = await createClient();
@@ -67,11 +71,21 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: "Too many requests" }, { status: 429 });
       }
 
-      const amountPaise = PLAN_PRICES_PAISE[plan];
+      const cycle: BillingCycle = founding ? "founding_monthly" : billing_cycle;
+      if (founding && !isFoundingEligible(user.email)) {
+        return NextResponse.json(
+          { error: "Founding pricing is applied after a demo call. Book a free demo at /demo and we will enable it for your studio." },
+          { status: 403 }
+        );
+      }
+      const amountPaise = pricePaiseFor(plan, cycle);
+      if (amountPaise === null) {
+        return NextResponse.json({ error: "Billing cycle is not available for this plan" }, { status: 400 });
+      }
       const order = await createRazorpayOrder({
         amountPaise,
         receipt: `plan_${plan}_${Date.now()}`,
-        notes: { purpose: "plan", plan, user_id: user.id },
+        notes: { purpose: "plan", plan, billing_cycle: cycle, user_id: user.id },
       });
       if (!order) {
         return NextResponse.json({ error: "Payment not configured" }, { status: 500 });
@@ -91,7 +105,7 @@ export async function POST(request: NextRequest) {
         user_id: user.id,
         razorpay_order_id: order.data.id,
         plan_type: plan,
-        billing_cycle: "monthly",
+        billing_cycle: cycle,
         amount: amountPaise / 100, // rupees
         total_amount: amountPaise / 100,
         status: "pending",
@@ -108,6 +122,7 @@ export async function POST(request: NextRequest) {
         currency: order.data.currency,
         key: order.keyId,
         plan,
+        billing_cycle: cycle,
       });
     }
 

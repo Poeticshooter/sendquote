@@ -18,11 +18,11 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Too many requests. Please wait." }, { status: 429 });
     }
 
-    // Plan gate: AI follow-ups are a paid (Growth+) feature.
+    // Plan gate: AI follow-ups are a paid (Pro+) feature.
     const { plan } = await getUserPlan();
     if (!canAccess("ai_followups", plan)) {
       return NextResponse.json(
-        { error: "AI follow-ups are not available on your plan. Upgrade to Growth to use them." },
+        { error: "AI follow-ups are not available on your plan. Upgrade to Pro to use them." },
         { status: 403 }
       );
     }

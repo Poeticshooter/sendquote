@@ -39,9 +39,9 @@ const features = [
 
 const pricingData = {
   ours: [
-    { plan: "Starter (Free)", price: "$0", features: "50 quotes/month, e-sign, basic templates" },
-    { plan: "Pro", price: "$19/mo", features: "Unlimited quotes, AI drafting, workflows" },
-    { plan: "Business", price: "$49/mo", features: "Deal rooms, team, custom branding" },
+    { plan: "Starter (Free)", price: "₹0", features: "5 quotes/month, 5 AI generations/month, 1 seat, e-sign, deal-room link" },
+    { plan: "Growth", price: "₹499/mo", features: "Unlimited quotes & AI, 5 seats, CRM sync (HubSpot/Pipedrive), buyer chat" },
+    { plan: "Pro", price: "₹999/mo", features: "Everything in Growth, 20 seats, branded deal rooms, API, contracts" },
   ],
   theirs: [
     { plan: "Starter", price: "$35/mo", features: "5 proposals, 1 user, Qwilr branding" },
@@ -91,7 +91,7 @@ const productSchema = {
     "@type": "AggregateOffer",
     priceCurrency: "INR",
     lowPrice: "0",
-    highPrice: "1999",
+    highPrice: "999",
     offerCount: "3",
   },
 };
@@ -232,7 +232,7 @@ export default function VsQwilrPage() {
               { icon: Sparkles, title: "AI-Powered Drafting", desc: "Qwilr has no AI. SendQuote generates complete quotes from a brief description in seconds." },
               { icon: IndianRupee, title: "INR Pricing & GST", desc: "Built-in GST rates, INR pricing, and tax-compliant invoices. Qwilr lacks Indian tax support." },
               { icon: Wallet, title: "Razorpay Native", desc: "Accept UPI, cards, and net banking inside the quote. Qwilr doesn&apos;t support Razorpay." },
-              { icon: Infinity, title: "Free Tier", desc: "Start at $0 with 50 quotes/month. Qwilr starts at $35/month with no free plan." },
+              { icon: Infinity, title: "Free Tier", desc: "Start free with 5 quotes/month. Qwilr starts at $35/month with no free plan." },
               { icon: Users, title: "Deal Rooms", desc: "Clients can negotiate and counter-offer inside the quote. Qwilr lacks this feature." },
               { icon: Globe, title: "Indian-First Approach", desc: "Built from the ground up for Indian businesses — from pricing to payment gateways." },
             ].map((item, _idx) => {
@@ -259,7 +259,7 @@ export default function VsQwilrPage() {
               { q: "Is SendQuote better than Qwilr?", a: "For Indian businesses and budget-conscious teams, yes. SendQuote offers AI drafting, GST support, Razorpay, deal rooms, and a free tier. Qwilr excels at interactive branded pages but costs more." },
               { q: "Does Qwilr have AI proposal generation?", a: "No. Qwilr does not offer AI-powered proposal or quote generation. SendQuote uses AI to draft complete quotes from a brief description in under 60 seconds." },
               { q: "Does Qwilr support Indian payments?", a: "No. Qwilr supports Stripe and PayPal but does not integrate with Razorpay. SendQuote has native Razorpay support for UPI, cards, and net banking." },
-              { q: "Is there a free alternative to Qwilr?", a: "Yes. SendQuote offers a free Starter plan with 50 quotes/month, e-signature, and basic templates — no credit card required." },
+              { q: "Is there a free alternative to Qwilr?", a: "Yes. SendQuote offers a free Starter plan with 5 quotes/month, e-signature, and basic templates — no credit card required." },
             ].map((faq) => (
               <details key={faq.q} className="group bg-card border border-border rounded-xl overflow-hidden">
                 <summary className="flex items-center justify-between p-4 cursor-pointer text-foreground font-medium text-sm list-none transition-colors duration-200 hover:text-primary">

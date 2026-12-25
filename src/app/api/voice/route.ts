@@ -3,6 +3,8 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireAuth } from "@/lib/api-helper";
 import { checkMemoryRateLimit } from "@/lib/rate-limit";
+import { getUserPlan } from "@/lib/plan-gates";
+import { PLANS, formatInr } from "@/lib/plans";
 
 const GROQ_BASE = "https://api.groq.com/openai/v1/chat/completions";
 
@@ -12,7 +14,7 @@ BUSINESS:
 - Product: AI-powered quoting platform for Indian businesses
 - Revenue: ${process.env.VOICE_REVENUE || "Pre-revenue"}
 - Users: ${process.env.VOICE_USERS || "Early stage"}
-- Pricing: Starter (free), Growth (₹6,499/yr), Pro (₹16,499/yr)
+- Pricing: Starter (free, 5 quotes + 5 AI generations/mo), Growth (${formatInr(PLANS.growth.monthlyInr)}/mo, ${formatInr(PLANS.growth.annualInr)}/yr, 5 seats), Pro (${formatInr(PLANS.pro.monthlyInr)}/mo, ${formatInr(PLANS.pro.annualInr)}/yr, 20 seats)
 - Stack: Next.js 16, Supabase PostgreSQL, Razorpay payments, Resend email, Groq AI
 - Deploy: GitHub push → Vercel auto-deploy
 - Tests: 86 passing (Vitest + Playwright)
@@ -55,6 +57,17 @@ export async function POST(request: NextRequest) {
     // Rate limit: 30 requests per 60 seconds per user
     if (!checkMemoryRateLimit(`voice:${user.id}`, 30, 60000)) {
       return NextResponse.json({ error: "Too many requests. Please slow down." }, { status: 429 });
+    }
+
+    // Plan gate: voice assistant is a paid feature. There is no dedicated
+    // voice limit key in plan-limits, so gate on paid plan (Growth+);
+    // expired/cancelled subscriptions already fall back to free there.
+    const { plan } = await getUserPlan();
+    if (plan === "free") {
+      return NextResponse.json(
+        { error: "Voice assistant is not available on your plan. Upgrade to Growth to use it." },
+        { status: 403 }
+      );
     }
 
     const body = await request.json();

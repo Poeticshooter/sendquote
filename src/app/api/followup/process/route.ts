@@ -4,6 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { sendEmail } from "@/lib/email/send";
 import { wrapEmail } from "@/lib/email/templates";
 import { verifyCronSecret } from "@/lib/security/cron";
+import { isQuoteFollowupEligible } from "@/lib/followup/eligibility";
 
 function escapeHtml(text: string): string {
   return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
@@ -11,7 +12,7 @@ function escapeHtml(text: string): string {
 
 export const dynamic = "force-dynamic";
 
-export async function POST(request: Request) {
+async function handler(request: Request) {
   if (!verifyCronSecret(request)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -20,6 +21,7 @@ export async function POST(request: Request) {
     const admin = createAdminClient();
     const now = new Date().toISOString();
     let processed = 0;
+    let skipped = 0;
 
     const { data: pending } = await admin
       .from("followup_schedule")
@@ -35,12 +37,15 @@ export async function POST(request: Request) {
     for (const item of pending) {
       const { data: quote } = await admin
         .from("quotes")
-        .select("id, quote_number, client_name, client_email, total, user_id, public_token")
+        .select("id, quote_number, client_name, client_email, total, user_id, public_token, status, valid_until, is_deleted")
         .eq("id", item.quote_id)
         .single();
 
-      if (!quote || !quote.client_email) {
+      // Never chase accepted/lost/expired/archived/draft/changes-requested
+      // or deleted quotes, or quotes past their validity date.
+      if (!quote || !quote.client_email || !isQuoteFollowupEligible(quote)) {
         await admin.from("followup_schedule").update({ status: "cancelled" }).eq("id", item.id);
+        skipped++;
         continue;
       }
 
@@ -77,6 +82,17 @@ export async function POST(request: Request) {
         .replace("{{total}}", totalDisplay)
         .replace("{{business_name}}", safeBusinessName);
 
+      // Claim the row before sending so overlapping cron runs (daily +
+      // followup_process, retries) cannot double-send. Reverted below if
+      // the email fails, so a later run can retry.
+      const { data: claimed } = await admin
+        .from("followup_schedule")
+        .update({ status: "sent", sent_at: now })
+        .eq("id", item.id)
+        .eq("status", "pending")
+        .select("id");
+      if (!claimed?.length) continue;
+
       const result = await sendEmail({
         to: [quote.client_email],
         subject,
@@ -93,18 +109,24 @@ export async function POST(request: Request) {
       });
 
       if (result.success) {
-        await admin.from("followup_schedule").update({
-          status: "sent",
-          sent_at: now,
-        }).eq("id", item.id).eq("status", "pending"); // Prevent duplicate sends from concurrent cron
         processed++;
+      } else {
+        await admin.from("followup_schedule").update({
+          status: "pending",
+          sent_at: null,
+        }).eq("id", item.id);
       }
     }
 
-    return NextResponse.json({ processed, total: pending.length });
+    return NextResponse.json({ processed, skipped, total: pending.length });
   } catch (e) {
     console.error("Follow-up process error:", e);
     Sentry.captureException(e);
     return NextResponse.json({ error: "Failed" }, { status: 500 });
   }
 }
+
+// Vercel Cron sends GET; POST kept for the cron dispatcher / manual runs.
+// Both go through the same CRON_SECRET check (fail-closed) in the handler.
+export const GET = handler;
+export const POST = handler;

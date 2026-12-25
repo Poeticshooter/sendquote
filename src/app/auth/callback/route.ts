@@ -3,7 +3,10 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 
-const ALLOWED_REDIRECTS = new Set(["/dashboard", "/onboarding", "/settings", "/login"]);
+// "/update-password" is the password-reset landing page: without it the
+// recovery code exchange succeeded but redirected to /dashboard, and the
+// user never got to set a new password.
+const ALLOWED_REDIRECTS = new Set(["/dashboard", "/onboarding", "/settings", "/login", "/update-password"]);
 
 function validateRedirect(next: string | null): string {
   if (next && ALLOWED_REDIRECTS.has(next)) return next;

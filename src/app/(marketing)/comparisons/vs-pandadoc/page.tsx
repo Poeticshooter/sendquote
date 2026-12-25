@@ -37,9 +37,9 @@ const features = [
 
 const pricingData = {
   ours: [
-    { plan: "Starter (Free)", price: "$0", features: "50 quotes/month, e-sign, basic templates" },
-    { plan: "Pro", price: "$19/mo", features: "Unlimited quotes, AI drafting, workflows" },
-    { plan: "Business", price: "$49/mo", features: "Deal rooms, team, custom branding" },
+    { plan: "Starter (Free)", price: "₹0", features: "5 quotes/month, 5 AI generations/month, 1 seat, e-sign, deal-room link" },
+    { plan: "Growth", price: "₹499/mo", features: "Unlimited quotes & AI, 5 seats, CRM sync (HubSpot/Pipedrive), buyer chat" },
+    { plan: "Pro", price: "₹999/mo", features: "Everything in Growth, 20 seats, branded deal rooms, API, contracts" },
   ],
   theirs: [
     { plan: "Essentials", price: "$35/mo", features: "Unlimited docs, e-sign, 5 users" },
@@ -57,7 +57,7 @@ const faqSchema = {
       name: "Is SendQuote better than PandaDoc?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "For Indian SMBs, yes. SendQuote offers AI-powered quoting, GST support, Razorpay payments, and a free tier — starting at $0. PandaDoc is better suited for US/European enterprises with larger budgets.",
+        text: "For Indian SMBs, yes. SendQuote offers AI-powered quoting, GST support, Razorpay payments, and a free tier — starting free. PandaDoc is better suited for US/European enterprises with larger budgets.",
       },
     },
     {
@@ -81,7 +81,7 @@ const faqSchema = {
       name: "Which is more affordable for startups — SendQuote or PandaDoc?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "SendQuote is significantly more affordable. The free Starter plan covers 50 quotes/month, while PandaDoc's cheapest plan is $35/month with no free tier.",
+        text: "SendQuote is significantly more affordable. The free Starter plan covers 5 quotes/month, while PandaDoc's cheapest plan is $35/month with no free tier.",
       },
     },
   ],
@@ -97,7 +97,7 @@ const productSchema = {
     "@type": "AggregateOffer",
     priceCurrency: "INR",
     lowPrice: "0",
-    highPrice: "1999",
+    highPrice: "999",
     offerCount: "3",
   },
 };
@@ -171,7 +171,7 @@ export default function VsPandaDocPage() {
               starts at $35/mo), lack of GST support, and absent Razorpay
               integration make it expensive and ill-suited for the Indian market.
               SendQuote delivers AI-powered quoting, native GST, Razorpay
-              payments, and a generous free tier — everything an Indian business
+              payments, and a free tier — everything an Indian business
               needs to start quoting today.
             </p>
           </div>
@@ -236,7 +236,7 @@ export default function VsPandaDocPage() {
               { icon: Zap, title: "AI-Powered Quoting", desc: "Generate complete quotes from a brief description in under 60 seconds. PandaDoc's AI is generic." },
               { icon: IndianRupee, title: "INR Pricing & GST", desc: "Priced in INR with built-in GST rates, invoice generation, and tax-compliant documents." },
               { icon: Wallet, title: "Razorpay Native", desc: "Accept UPI, credit cards, and net banking inside the quote. PandaDoc doesn&apos;t support Razorpay." },
-              { icon: Infinity, title: "Free Tier Available", desc: "Start at $0 with 50 quotes/month. PandaDoc's cheapest plan is $35/month." },
+              { icon: Infinity, title: "Free Tier Available", desc: "Start free with 5 quotes/month. PandaDoc's cheapest plan is $35/month." },
               { icon: Smartphone, title: "Mobile-Optimised", desc: "Full mobile experience for sending quotes on the go. Buyers can view, negotiate, and sign from any device." },
               { icon: Users, title: "Built for Indian Teams", desc: "Multi-user, deal rooms, approval workflows — tailored for how Indian businesses operate." },
             ].map((item, _idx) => {
@@ -263,7 +263,7 @@ export default function VsPandaDocPage() {
               { q: "Is SendQuote better than PandaDoc?", a: "For Indian SMBs, yes. SendQuote offers AI-powered quoting, GST support, Razorpay payments, and a free tier. PandaDoc is better suited for US/European enterprises with larger budgets." },
               { q: "Does PandaDoc support GST invoices?", a: "No. PandaDoc does not have built-in GST or Indian tax support. SendQuote handles GST rates, invoices, and tax-compliant documents natively." },
               { q: "Can I accept Razorpay payments with PandaDoc?", a: "No. PandaDoc supports Stripe and PayPal but does not integrate with Razorpay. SendQuote has native Razorpay integration for UPI, cards, and net banking." },
-              { q: "Which is more affordable — SendQuote or PandaDoc?", a: "SendQuote is significantly more affordable. The free Starter plan covers 50 quotes/month, while PandaDoc's cheapest plan is $35/month." },
+              { q: "Which is more affordable — SendQuote or PandaDoc?", a: "SendQuote is significantly more affordable. The free Starter plan covers 5 quotes/month, while PandaDoc's cheapest plan is $35/month." },
             ].map((faq) => (
               <details key={faq.q} className="group bg-card border border-border rounded-xl overflow-hidden">
                 <summary className="flex items-center justify-between p-4 cursor-pointer text-foreground font-medium text-sm list-none transition-colors duration-200 hover:text-primary">

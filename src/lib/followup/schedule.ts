@@ -1,5 +1,6 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { isQuoteFollowupEligible } from "./eligibility";
 
 /**
  * Schedule follow-up reminders for a sent quote.
@@ -15,11 +16,11 @@ export async function scheduleFollowups(
 ): Promise<number> {
   const { data: quote } = await supabase
     .from("quotes")
-    .select("id, status, valid_until")
+    .select("id, status, valid_until, is_deleted")
     .eq("id", quoteId)
     .eq("user_id", userId)
     .single();
-  if (!quote) return 0;
+  if (!quote || !isQuoteFollowupEligible(quote)) return 0;
 
   const { data: sequences } = await supabase
     .from("followup_sequences")

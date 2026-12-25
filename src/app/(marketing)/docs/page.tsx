@@ -246,11 +246,11 @@ const sections: Section[] = [
         <h4 className="font-semibold text-foreground pt-3">Plan & Billing</h4>
         <p>Go to <Link href="/settings" className="text-primary hover:underline">Settings → Billing</Link> to view your current plan and upgrade.</p>
         <ul className="list-disc pl-5 space-y-1">
-          <li><strong>Starter (Free)</strong> — 5 quotes/month, basic templates, e-signature</li>
-          <li><strong>Growth (₹499/mo)</strong> — Unlimited quotes, AI generation, CRM sync</li>
-          <li><strong>Pro (₹999/mo)</strong> — Everything + branded deal rooms, API access</li>
+          <li><strong>Starter (Free)</strong> — 5 quotes/month, 5 AI generations/month, 1 seat, e-signature, deal-room link</li>
+          <li><strong>Growth (₹499/mo or ₹4,990/yr)</strong> — Unlimited quotes & AI, 5 seats included, CRM sync (HubSpot/Pipedrive), buyer chat</li>
+          <li><strong>Pro (₹999/mo or ₹9,990/yr)</strong> — Everything in Growth + 20 seats, branded deal rooms, API access, contract automation</li>
         </ul>
-        <p>Annual billing saves ~20%. Upgrade any time — no contracts.</p>
+        <p>Annual billing is 2 months free (save ~17%). Upgrade any time — no contracts.</p>
       </>
     ),
   },
@@ -263,7 +263,7 @@ const sections: Section[] = [
         <div className="space-y-4">
           <div>
             <h4 className="font-semibold text-foreground">Is SendQuote free?</h4>
-            <p>Yes. Starter plan is free with 5 quotes per month. Upgrade when you need more.</p>
+            <p>Yes. Starter is free with 5 quotes and 5 AI generations per month, no card required. Prices are per workspace (seats included); annual billing is 2 months free (save ~17%).</p>
           </div>
           <div>
             <h4 className="font-semibold text-foreground">Do I need a GST number?</h4>

@@ -28,6 +28,19 @@ export async function POST(request: NextRequest) {
         (existing.valid_until && new Date(existing.valid_until).getTime() < Date.now())) {
       return NextResponse.json({ error: "This quote has expired" }, { status: 410 });
     }
+    if (existing.status === "accepted") {
+      return NextResponse.json({ error: "Quote already accepted" }, { status: 409 });
+    }
+    // Viewing the link flips sent -> opened, and a buyer may accept after
+    // requesting changes, so all three are acceptable states. This mirrors
+    // the accept_quote RPC allowlist (migration
+    // 20261225_accept_quote_opened_changes_requested.sql).
+    if (!["sent", "opened", "changes_requested"].includes(existing.status)) {
+      return NextResponse.json(
+        { error: "Quote cannot be accepted in its current status" },
+        { status: 409 }
+      );
+    }
 
     // Atomic acceptance via RPC — wraps signature + invoice + status in one transaction
     const { data: result, error: rpcError } = await supabase.rpc("accept_quote", {
@@ -72,6 +85,7 @@ export async function POST(request: NextRequest) {
 
         // Fire-and-forget CRM sync
         syncQuoteToCrm({
+          owner_user_id: quote.user_id,
           id: quote.id,
           quote_number: quote.quote_number,
           client_name: quote.client_name,

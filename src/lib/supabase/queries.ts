@@ -57,7 +57,11 @@ export async function getQuoteByToken(token: string) {
   const supabase = createAdminClient();
   const { data, error } = await supabase
     .from("quotes")
-    .select("*, quote_items(*)")
+    // Public/token surface: field allowlist only, never select("*")
+    // (internal_notes and client PII must not reach an unauthenticated buyer).
+    .select(
+"id, quote_number, client_name, status, is_deleted, valid_until, subtotal, gst_rate, gst_amount, total, notes, terms, quote_items(id, description, quantity, rate, amount)"
+    )
     .eq("public_token", token)
     .or("is_deleted.is.null,is_deleted.eq.false")
     .not("status", "in", '("draft","archived","lost")')
@@ -112,7 +116,8 @@ export async function createQuote(quote: {
   // Split GST into CGST/SGST (intra-state) or IGST (inter-state)
   const isInterState = quote.is_inter_state ?? false;
   const halfGstRate = isInterState ? 0 : gstRate / 2;
-  const halfGstAmount = isInterState ? 0 : round2(gstAmount / 2);
+  const cgstAmount = isInterState ? 0 : round2(gstAmount / 2);
+  const sgstAmount = isInterState ? 0 : round2(gstAmount - cgstAmount);
   const igstRate = isInterState ? gstRate : 0;
   const igstAmount = isInterState ? gstAmount : 0;
 
@@ -136,9 +141,9 @@ export async function createQuote(quote: {
       gst_rate: gstRate,
       gst_amount: gstAmount,
       cgst_rate: halfGstRate,
-      cgst_amount: halfGstAmount,
+      cgst_amount: cgstAmount,
       sgst_rate: halfGstRate,
-      sgst_amount: halfGstAmount,
+      sgst_amount: sgstAmount,
       igst_rate: igstRate,
       igst_amount: igstAmount,
       total,
@@ -180,10 +185,14 @@ export async function createQuote(quote: {
   return data;
 }
 
+// "accepted" is deliberately absent from every seller-driven transition:
+// acceptance must come from the buyer signing via /api/quotes/accept
+// (accept_quote RPC), never from the seller marking their own quote
+// accepted without a signature.
 const VALID_STATUS_TRANSITIONS: Record<string, string[]> = {
   draft: ["sent", "archived"],
-  sent: ["opened", "accepted", "lost", "archived"],
-  opened: ["accepted", "changes_requested", "lost", "archived"],
+  sent: ["opened", "lost", "archived"],
+  opened: ["changes_requested", "lost", "archived"],
   changes_requested: ["draft", "sent", "lost", "archived"],
   accepted: ["archived"],
   expired: ["archived"],
@@ -247,7 +256,10 @@ export async function getClients() {
 }
 
 export async function generateQuoteNumber(userId: string): Promise<string> {
-  const supabase = await createClient();
+  // Service-role client: increment_quote_counter is SECURITY DEFINER and
+  // EXECUTE is revoked from anon/authenticated (20261225_security_lockdown).
+  // Callers must pass the authenticated user's own id (api/quotes does).
+  const supabase = createAdminClient();
   // Use RPC for atomic increment (avoids race conditions from read-then-write)
   const { data: rpcData, error: rpcError } = await supabase.rpc("increment_quote_counter", {
     user_id: userId,

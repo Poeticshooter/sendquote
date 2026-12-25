@@ -6,6 +6,8 @@ import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { Logo } from "@/components/shared/logo";
 import { cn } from "@/lib/utils";
+import { PLAN_LIMITS } from "@/lib/plan-limits";
+import type { PlanTier } from "@/lib/plan-limits";
 import {
   LayoutDashboard,
   FileText,
@@ -50,7 +52,7 @@ export function Sidebar({ isOpen, onToggle }: SidebarProps) {
           if (cancelled || !data) return;
           const plan = data.plan || "free";
           setShowAdmin(plan === "pro" || plan === "enterprise");
-          const limit = plan === "free" ? 5 : plan === "growth" ? 99999 : 99999;
+          const limit = (PLAN_LIMITS[plan as PlanTier] ?? PLAN_LIMITS.free).quotes_per_month;
           setProfile({ plan, used: data.monthly_quote_count || 0, limit });
         });
     });
@@ -123,7 +125,7 @@ export function Sidebar({ isOpen, onToggle }: SidebarProps) {
             <div className="flex-1 truncate">
               <p className="font-medium">{profile ? `${planLabel} Plan` : "Free Plan"}</p>
               <p className="text-xs text-muted-foreground">
-                {profile ? `${profile.used}/${profile.limit} quotes this month` : "Loading..."}
+                {profile ? (profile.limit >= 99999 ? `${profile.used} quotes this month · unlimited plan` : `${profile.used}/${profile.limit} quotes this month`) : "Loading..."}
               </p>
             </div>
           </div>

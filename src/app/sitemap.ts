@@ -16,12 +16,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${base}/contact`, lastModified: now, changeFrequency: "yearly", priority: 0.4 },
     { url: `${base}/privacy`, lastModified: now, changeFrequency: "yearly", priority: 0.3 },
     { url: `${base}/terms`, lastModified: now, changeFrequency: "yearly", priority: 0.3 },
-    { url: `${base}/login`, lastModified: now, changeFrequency: "yearly", priority: 0.2 },
-    { url: `${base}/signup`, lastModified: now, changeFrequency: "yearly", priority: 0.5 },
   ];
 
   const blogPosts: MetadataRoute.Sitemap = [
-    { url: `${base}/blog/ai-quoting-for-indian-freelancers`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
     { url: `${base}/blog/ai-quote-generation-2026`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
     { url: `${base}/blog/increase-quote-acceptance-rate`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
     { url: `${base}/blog/buyer-intent-tracking-guide`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
@@ -34,6 +31,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${base}/comparisons/vs-proposify`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
     { url: `${base}/comparisons/vs-qwilr`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
     { url: `${base}/comparisons/vs-better-proposals`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
+    { url: `${base}/comparisons/vs-refrens`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
+    { url: `${base}/comparisons/vs-zoho`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
+    { url: `${base}/comparisons/vs-whatsapp-excel`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
   ];
 
   return [...core, ...blogPosts, ...comparisons];

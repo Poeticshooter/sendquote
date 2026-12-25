@@ -17,11 +17,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     .eq("public_token", token)
     .single();
 
+  // Token URLs are bearer links to a customer's quote: never indexable.
+  const robots = { index: false, follow: false, nocache: true } as const;
+
   if (!quote || quote.is_deleted || ["draft", "archived", "lost"].includes(quote.status)) {
-    return { title: "Quote Not Found" };
+    return { title: "Quote Not Found", robots };
   }
 
   return {
+    robots,
     title: `Quote ${quote.quote_number} for ${quote.client_name} | SendQuote`,
     description: `View quote ${quote.quote_number} for ₹${Number(quote.total).toLocaleString("en-IN")}`,
     openGraph: {
@@ -34,9 +38,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function PublicQuotePage({ params }: Props) {
   const { token } = await params;
   const supabase = createAdminClient();
+  // Field allowlist ONLY: this payload is serialised to an unauthenticated
+  // buyer. Never select("*") here — it leaked internal_notes, client
+  // phone/address/email, user_id and tokens into the page payload.
   const { data: quote } = await supabase
     .from("quotes")
-    .select("*, quote_items(*)")
+    .select(
+"id, quote_number, client_name, status, is_deleted, valid_until, subtotal, gst_rate, gst_amount, total, notes, terms, quote_items(id, description, quantity, rate, amount)"
+    )
     .eq("public_token", token)
     .single();
 

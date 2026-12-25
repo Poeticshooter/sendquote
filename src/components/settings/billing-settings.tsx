@@ -53,47 +53,73 @@ export function BillingSettings() {
     }
 
     setProcessing(true);
-    const amount = planId === "growth" ? 49900 : 99900; // paise
+    try {
+      // Server decides the price from the plan name; the browser never
+      // sends an amount and never writes plan/subscription rows itself.
+      const res = await fetch("/api/payments/razorpay", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ purpose: "plan", plan: planId, currency: "INR" }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || "Could not start checkout");
+      }
 
-    const res = await fetch("/api/payments/razorpay", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ amount, currency: "INR" }),
-    });
+      if (typeof window.Razorpay === "undefined") {
+        toast.error("Razorpay SDK not loaded");
+        setProcessing(false);
+        return;
+      }
 
-    const data = await res.json();
-
-    if (typeof window.Razorpay !== "undefined") {
       const rzp = new window.Razorpay({
         key: data.key,
         amount: data.amount,
         currency: data.currency,
         order_id: data.id,
         handler: async function (this: void, response: RazorpaySuccessResponse) {
-          if (!profile) return;
-          await supabase.from("subscriptions").insert({
-            user_id: profile.user_id,
-            razorpay_subscription_id: response.razorpay_payment_id,
-            razorpay_order_id: data.id,
-            razorpay_payment_id: response.razorpay_payment_id,
-            plan_type: planId,
-            status: "active",
-            amount,
-          });
-          await supabase.from("profiles").update({
-            plan: planId,
-            subscription_status: "active",
-            updated_at: new Date().toISOString(),
-          }).eq("id", profile.id);
-          setProfile({ ...profile, plan: planId, subscription_status: "active" });
-          toast.success(`Upgraded to ${planId} plan!`);
-          setProcessing(false);
+          // Server verifies signature + payment with Razorpay, then
+          // activates the plan and sets plan_expiry.
+          try {
+            const verifyRes = await fetch("/api/payments/razorpay/verify", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_signature: response.razorpay_signature,
+              }),
+            });
+            const verifyData = await verifyRes.json();
+            if (!verifyRes.ok || !verifyData.success) {
+              throw new Error(verifyData.error || "Payment verification failed");
+            }
+            setProfile((prev) =>
+              prev
+                ? {
+                    ...prev,
+                    plan: verifyData.plan,
+                    subscription_status: "active",
+                    plan_expiry: verifyData.plan_expiry,
+                  }
+                : prev
+            );
+            toast.success(`Upgraded to ${verifyData.plan} plan!`);
+          } catch (err: unknown) {
+            toast.error(
+              err instanceof Error
+                ? `${err.message}. If money was deducted, your plan will activate automatically once Razorpay confirms.`
+                : "Payment verification failed"
+            );
+          } finally {
+            setProcessing(false);
+          }
         },
         modal: { ondismiss: () => setProcessing(false) },
       });
       rzp.open();
-    } else {
-      toast.error("Razorpay SDK not loaded");
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Could not start checkout");
       setProcessing(false);
     }
   }

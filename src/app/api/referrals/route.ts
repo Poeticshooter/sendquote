@@ -4,6 +4,7 @@ import { success, parseError, requireAuth, apiError } from "@/lib/api-helper";
 import { sendEmail } from "@/lib/email/send";
 import { wrapEmail } from "@/lib/email/templates";
 import { escapeHtml } from "@/lib/email/escape";
+import { checkMemoryRateLimit } from "@/lib/rate-limit";
 import { z } from "zod";
 
 export const dynamic = "force-dynamic";
@@ -25,6 +26,12 @@ export async function GET() {
 export async function POST(request: NextRequest) {
   try {
     const user = await requireAuth();
+
+    // Sends an email to a caller-chosen address: cap per user (spam relay).
+    if (!checkMemoryRateLimit(`referral-email:${user.id}`, 10, 60 * 60_000)) {
+      return apiError("Too many referral invites sent. Please try again later.", 429);
+    }
+
     const { email } = await request.json();
     const emailParseResult = z.string().email("Valid email is required").safeParse(email);
     if (!emailParseResult.success) {

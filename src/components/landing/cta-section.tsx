@@ -18,7 +18,7 @@ export function CTASection() {
           <div className="relative z-10">
             <h2 className="text-3xl font-bold tracking-tight sm:text-4xl md:text-5xl text-primary-foreground">Ready to Close Deals Faster?</h2>
             <p className="mt-4 text-lg text-primary-foreground/70 max-w-2xl mx-auto">
-              Join Indian businesses using SendQuote to cut quote-to-close time by 75%. Start free — no credit card required.
+              Start free with 5 quotes and 5 AI generations a month — no credit card required. Upgrade to Growth (₹499/mo) only when you outgrow it.
             </p>
             <m.div
               initial={{ opacity: 0, y: 20 }}

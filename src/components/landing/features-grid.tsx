@@ -4,13 +4,13 @@ import { m } from "@/components/shared/motion-client";
 import { Zap, BarChart3, MessageSquare, Shield, Bot, FileText, Users, Clock } from "lucide-react";
 
 const features = [
-  { icon: Bot, title: "AI Quote Generation", description: "Complete quotes from a brief description in 60 seconds. AI suggests pricing, upsells, and terms." },
-  { icon: BarChart3, title: "Buyer Intent Tracking", description: "Know who opened your quote, what they viewed, and how long they spent on each section." },
+  { icon: Bot, title: "AI Quote Generation", description: "Draft complete GST-ready quotes from a brief description — line items, pricing and terms you review before sending. Free plan includes 5 AI generations/month." },
+  { icon: BarChart3, title: "Buyer Intent Tracking", description: "See when a client opens your quote link, so follow-ups go out while the deal is warm." },
   { icon: MessageSquare, title: "In-Quote Negotiation", description: "Buyers can request changes and counter-offer directly inside the quote." },
-  { icon: FileText, title: "Interactive Deal Room", description: "Every quote is a branded micro-site — not a static PDF. Add video, testimonials, and more." },
+  { icon: FileText, title: "Interactive Deal Room", description: "Every quote is an interactive link — not a static PDF. Clients review, negotiate, sign and pay in one place." },
   { icon: Shield, title: "E-Signature", description: "Native signature collection with no redirects. Sign and close in seconds." },
-  { icon: Zap, title: "Automated Follow-Ups", description: "AI-drafted follow-ups triggered by buyer behavior. Never lose a deal." },
-  { icon: Users, title: "Team Approvals & CRM", description: "Rule-based approvals and bi-directional sync with HubSpot and Pipedrive." },
+  { icon: Zap, title: "Automated Follow-Ups", description: "AI-drafted follow-ups on paid plans, timed around buyer views instead of guesswork." },
+  { icon: Users, title: "Team Approvals & CRM", description: "Rule-based approvals on paid plans, plus CRM sync with HubSpot and Pipedrive." },
   { icon: Clock, title: "GST-Ready Invoices", description: "Auto-generate GST-compliant invoices on acceptance. Built for Indian businesses." },
 ];
 

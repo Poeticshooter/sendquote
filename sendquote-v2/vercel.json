@@ -1,0 +1,9 @@
+{
+  "cleanUrls": true,
+  "rewrites": [
+    {"source": "/q/:token", "destination": "/"},
+    {"source": "/app", "destination": "/"},
+    {"source": "/pricing", "destination": "/"}
+  ],
+  "crons": [{"path": "/api/cron", "schedule": "30 3 * * *"}]
+}

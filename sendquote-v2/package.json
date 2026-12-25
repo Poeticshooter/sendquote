@@ -1,0 +1,19 @@
+{
+  "name": "sendquote",
+  "version": "2.0.0",
+  "private": true,
+  "description": "SendQuote \u2014 send quotations on WhatsApp, know when they open it, get accepted + advance paid in one link.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node scripts/dev-server.js",
+    "test": "node --test tests/domain.test.js",
+    "check": "node --check public/app.js && node --check lib/domain.js && node --check api/app.js && node --check api/public.js"
+  },
+  "dependencies": {
+    "@vercel/blob": "^2.0.0",
+    "pg": "^8.13.0",
+    "web-push": "^3.6.7"
+  }
+}

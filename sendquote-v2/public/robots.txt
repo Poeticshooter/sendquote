@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /q/
+Sitemap: https://sendquote.in/sitemap.xml

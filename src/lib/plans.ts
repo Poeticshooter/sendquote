@@ -6,18 +6,30 @@
  * upgrade modal and the server-side plan gates (plan-limits.ts) — must
  * read from here. Do not hard-code ₹ amounts or limits elsewhere.
  *
- * Canonical pricing (owner decision pending on restructure — see
- * PRICING_RESTRUCTURE_PROPOSAL below; billing code charges these amounts):
- *   Starter ₹0 · Growth ₹499/mo (₹4,990/yr) · Pro ₹999/mo (₹9,990/yr)
- * Annual = 10 × monthly, i.e. 2 months free ≈ 17% saving (not 20%).
+ * Positioning (owner decision, 2026-12-26): hybrid productized service
+ * → vertical SaaS. "Quote-to-close system for owner-operated interior
+ * design-and-build studios (2–15 people), Pune East first." NOT a lead
+ * marketplace.
+ *
+ * Canonical pricing (billing code charges these amounts):
+ *   Free ₹0 (3 active deal rooms)
+ *   Pro ₹999/mo (₹799/mo billed annually = ₹9,588/yr)
+ *   Studio ₹2,499/mo (₹1,999/mo billed annually = ₹23,988/yr)
+ * Annual saving = 20% vs 12 × monthly.
+ *
+ * Plan-id migration: the pre-rebuild ids were free/growth/pro/
+ * enterprise. Legacy "growth" subscribers normalize to "pro" (see
+ * normalizePlanId) so an active paid subscription never loses access;
+ * they renew at the Pro price. New purchases only ever write
+ * free/pro/studio. "enterprise" stays as a non-public custom tier.
  */
 
 export const BRAND = {
   name: "SendQuote",
   /** Canonical tagline — use verbatim in titles/meta/footer. */
-  tagline: "AI-Powered Quoting for Indian Businesses",
+  tagline: "Interior Quotation Software for Design-and-Build Studios",
   /** Canonical strapline — hero/about/footer supporting line. */
-  strapline: "From conversation to contract — quote, sign and get paid from one link.",
+  strapline: "Send a signed, advance-paid interior quote on WhatsApp today.",
   domain: "sendquote.in",
   supportEmail: "support@sendquote.in",
   salesEmail: "sales@sendquote.in",
@@ -29,10 +41,26 @@ export const BRAND = {
 export const INTEGRATIONS = {
   payments: ["Razorpay (UPI, cards, net banking)"],
   crm: ["HubSpot", "Pipedrive"],
-  whatsapp: "wa.me share links (no WhatsApp Business API automation yet)",
+  whatsapp:
+    "wa.me share links + day 1/3/7 follow-up message templates today; WhatsApp Business API module is integration-ready and env-gated (not live until WHATSAPP_TOKEN is configured)",
 } as const;
 
-export type PlanId = "free" | "growth" | "pro" | "enterprise";
+export type PlanId = "free" | "pro" | "studio" | "enterprise";
+
+/** Pre-rebuild plan id still present on some stored profiles/subscriptions. */
+export type LegacyPlanId = "growth";
+
+/**
+ * Map any stored plan value to a current PlanId. Legacy "growth"
+ * (₹499/mo) becomes "pro" so active subscribers keep paid access until
+ * expiry and renew at the Pro price. Unknown values fall back to free —
+ * never to a paid tier.
+ */
+export function normalizePlanId(value: unknown): PlanId {
+  if (value === "pro" || value === "studio" || value === "enterprise") return value;
+  if (value === "growth") return "pro";
+  return "free";
+}
 
 /** Sentinel for "unlimited" in numeric limits (kept for gate comparisons). */
 export const UNLIMITED = 99999;
@@ -45,7 +73,12 @@ export interface PlanConfig {
   /** INR per year, billed annually. */
   annualInr: number;
   seatsIncluded: number;
-  quotesPerMonth: number;
+  /**
+   * Active deal rooms allowed at once (draft/sent/opened/
+   * changes_requested). Free = 3; paid = UNLIMITED. Enforced in
+   * plan-gates.ts checkQuoteLimit.
+   */
+  activeDealRooms: number;
   /** AI quote generations per month. Free gets a real taste (activation). */
   aiGenerationsPerMonth: number;
   description: string;
@@ -70,25 +103,35 @@ export interface PlanConfig {
 export const PLANS: Record<PlanId, PlanConfig> = {
   free: {
     id: "free",
-    name: "Starter",
+    name: "Free",
     monthlyInr: 0,
     annualInr: 0,
     seatsIncluded: 1,
-    quotesPerMonth: 5,
+    activeDealRooms: 3,
     aiGenerationsPerMonth: 5,
-    description: "Try the full quote-to-sign flow before you pay.",
+    description: "For a solo designer testing the quote-to-close flow on real clients.",
     features: [
-      "5 quotes/month",
+      "3 active deal rooms",
+      "Room-wise interior BOQ template (Pune rate ranges, fully editable)",
       "5 AI quote generations/month",
       "1 seat included",
       "GST-ready quotes & invoices (CGST/SGST/IGST)",
-      "Interactive deal-room link",
-      "E-signature",
-      "Buyer view tracking",
+      "Interactive deal-room link with e-signature",
+      "Client view tracking",
+      "WhatsApp share (wa.me) with ready follow-up messages",
       "Razorpay payments (UPI, cards, net banking)",
+      "SendQuote branding on the client page",
       "Email support",
     ],
-    notIncluded: ["CRM sync", "Approval workflows", "AI follow-ups", "In-quote buyer chat", "Win/loss analytics", "API access"],
+    notIncluded: [
+      "Unlimited deal rooms",
+      "Your own branding",
+      "Auto follow-up reminders",
+      "In-quote client chat",
+      "Win/loss analytics",
+      "Approval workflows",
+      "API access",
+    ],
     isPublic: true,
     limits: {
       crm_sync: false, approval_workflows: false, ai_followups: false,
@@ -96,51 +139,54 @@ export const PLANS: Record<PlanId, PlanConfig> = {
       custom_branding: false, contract_automation: false,
     },
   },
-  growth: {
-    id: "growth",
-    name: "Growth",
-    monthlyInr: 499,
-    annualInr: 4990,
-    seatsIncluded: 5,
-    quotesPerMonth: UNLIMITED,
-    aiGenerationsPerMonth: UNLIMITED,
-    description: "For agencies and service teams sending quotes every week.",
-    features: [
-      "Unlimited quotes",
-      "Unlimited AI quote generation",
-      "5 seats included",
-      "CRM sync (HubSpot + Pipedrive)",
-      "Approval workflows",
-      "AI-powered follow-ups",
-      "In-quote buyer chat & negotiation",
-      "Win/loss analytics",
-      "Priority email support",
-    ],
-    notIncluded: [],
-    featured: true,
-    isPublic: true,
-    limits: {
-      crm_sync: true, approval_workflows: true, ai_followups: true,
-      buyer_chat: true, analytics: true, api_access: false,
-      custom_branding: false, contract_automation: false,
-    },
-  },
   pro: {
     id: "pro",
     name: "Pro",
     monthlyInr: 999,
-    annualInr: 9990,
-    seatsIncluded: 20,
-    quotesPerMonth: UNLIMITED,
+    annualInr: 9588,
+    seatsIncluded: 3,
+    activeDealRooms: UNLIMITED,
     aiGenerationsPerMonth: UNLIMITED,
-    description: "For larger teams that need branding, API and contracts.",
+    description: "For owner-operated studios (2–3 people) quoting every week.",
     features: [
-      "Everything in Growth",
-      "20 seats included",
-      "Branded deal rooms & custom branding",
-      "Contract automation",
-      "API access & webhooks",
+      "Unlimited deal rooms & quotes",
+      "Unlimited AI quote generation, incl. interior BOQ drafting",
+      "3 seats included",
+      "Your studio branding on the deal room",
+      "CSV import of your Excel BOQ line items",
+      "Optional add-on lines clients can toggle to preview their total",
+      "E-sign + UPI advance collection on the same link",
+      "Client view alerts + auto follow-up reminders (day 1/3/7 templates)",
+      "In-quote client chat & change requests",
+      "Win/loss analytics",
+      "CRM sync (HubSpot + Pipedrive)",
       "Priority email support",
+    ],
+    notIncluded: ["Approval workflows", "API access & webhooks", "Contract automation"],
+    featured: true,
+    isPublic: true,
+    limits: {
+      crm_sync: true, approval_workflows: false, ai_followups: true,
+      buyer_chat: true, analytics: true, api_access: false,
+      custom_branding: true, contract_automation: false,
+    },
+  },
+  studio: {
+    id: "studio",
+    name: "Studio",
+    monthlyInr: 2499,
+    annualInr: 23988,
+    seatsIncluded: 10,
+    activeDealRooms: UNLIMITED,
+    aiGenerationsPerMonth: UNLIMITED,
+    description: "For design-and-build firms (4–15 people) with a sales/design team.",
+    features: [
+      "Everything in Pro",
+      "10 seats included",
+      "Approval workflows before a quote goes out",
+      "Contract automation from the accepted quote",
+      "API access & webhooks",
+      "Priority support",
     ],
     notIncluded: [],
     isPublic: true,
@@ -156,10 +202,10 @@ export const PLANS: Record<PlanId, PlanConfig> = {
     monthlyInr: 0,
     annualInr: 0,
     seatsIncluded: 999,
-    quotesPerMonth: 999999,
+    activeDealRooms: 999999,
     aiGenerationsPerMonth: UNLIMITED,
     description: "Custom arrangement — talk to us.",
-    features: ["Everything in Pro", "Custom limits"],
+    features: ["Everything in Studio", "Custom limits"],
     notIncluded: [],
     isPublic: false,
     limits: {
@@ -172,7 +218,28 @@ export const PLANS: Record<PlanId, PlanConfig> = {
 
 export const PUBLIC_PLANS: PlanConfig[] = Object.values(PLANS).filter((p) => p.isPublic);
 
-/** Annual saving vs 12 × monthly, as a whole percent (4990 vs 5988 → 17). */
+/**
+ * Founding offer + concierge setup (owner decision, 2026-12-26).
+ * The founding price is NOT self-serve: checkout only honours it for
+ * accounts the founder has allowlisted server-side
+ * (FOUNDING_STUDIO_EMAILS env, comma-separated) — see
+ * src/lib/payments/plan-activation.ts. Everyone else pays PLANS prices.
+ */
+export const FOUNDING_OFFER = {
+  /** First N Pune studios. */
+  studioCap: 50,
+  /** ₹/month for Pro, locked for lockMonths. */
+  monthlyInr: 499,
+  lockMonths: 12,
+  /** One-time rate-card setup / concierge onboarding fee. */
+  setupFeeInr: 2999,
+  setupWaivedForFounding: true,
+  headline: "Founding offer — first 50 Pune studios",
+  detail:
+    "Pro at ₹499/mo locked for 12 months, plus free rate-card setup (normally ₹2,999): we load your rates and rebuild your last quote with you. Claim it via the free demo — founding pricing is applied by us after a quick call, not at self-serve checkout.",
+} as const;
+
+/** Annual saving vs 12 × monthly, as a whole percent (9588 vs 11988 → 20). */
 export function annualSavingPercent(plan: PlanConfig): number {
   if (!plan.monthlyInr) return 0;
   return Math.round((1 - plan.annualInr / (plan.monthlyInr * 12)) * 100);
@@ -187,19 +254,20 @@ export function annualPerMonthInr(plan: PlanConfig): number {
   return Math.round(plan.annualInr / 12);
 }
 
-/** "2 months free (save ~17%)" — the only approved annual-discount wording. */
-export const ANNUAL_SAVING_LABEL = `2 months free (save ~${annualSavingPercent(PLANS.growth)}%)`;
+/** "Save 20% on annual billing" — the only approved annual-discount wording. */
+export const ANNUAL_SAVING_LABEL = `Save ${annualSavingPercent(PLANS.pro)}% on annual billing`;
 
 /**
- * Pricing clarity copy. GST treatment and trial policy are OWNER decisions
- * not yet confirmed in code, so the wording promises only what checkout
- * must show. TODO(owner): confirm GST inclusive/exclusive and update here.
+ * Pricing clarity copy. GST treatment is an OWNER decision not yet
+ * confirmed in code, so the wording promises only what checkout must
+ * show. TODO(owner): confirm GST inclusive/exclusive and update here.
  */
 export const PRICING_NOTES = [
-  "Prices are per workspace (not per seat) and include the seats shown on each plan.",
+  "Prices are per studio workspace (not per seat) and include the seats shown on each plan.",
   "All prices in INR. GST, if applicable, is shown at checkout before you pay — no surprise charges after.",
-  "No separate free trial of paid plans: the free Starter plan (5 quotes + 5 AI generations/month, no card required) is how you evaluate SendQuote.",
-  `Annual billing is 10 × the monthly price — ${ANNUAL_SAVING_LABEL}.`,
+  "No separate free trial of paid plans: the Free plan (3 active deal rooms, no card required) is how you evaluate SendQuote.",
+  `Annual billing is ${ANNUAL_SAVING_LABEL.toLowerCase()} — Pro ${formatInr(annualPerMonthInr(PLANS.pro))}/mo, Studio ${formatInr(annualPerMonthInr(PLANS.studio))}/mo when billed annually.`,
+  `Done-for-you rate-card setup is ${formatInr(FOUNDING_OFFER.setupFeeInr)} one-time, waived for the first ${FOUNDING_OFFER.studioCap} founding Pune studios.`,
   "Cancel anytime from Settings; you keep paid access until the end of the billing period.",
 ] as const;
 
@@ -207,20 +275,8 @@ export function formatInr(amount: number): string {
   return `₹${amount.toLocaleString("en-IN")}`;
 }
 
-/** e.g. "Growth ₹499/mo or ₹4,990/yr" — for meta/FAQ/llms.txt sentences. */
+/** e.g. "Pro ₹999/mo or ₹9,588/yr" — for meta/FAQ/llms.txt sentences. */
 export function planPriceSummary(plan: PlanConfig): string {
   if (!plan.monthlyInr) return `${plan.name} free`;
   return `${plan.name} ${formatInr(plan.monthlyInr)}/mo or ${formatInr(plan.annualInr)}/yr`;
 }
-
-/**
- * NOT implemented — owner decision required before any price change.
- * Audit recommendation (medium #11): Solo ₹299–499 (1 seat), Team ₹499
- * base + per-seat add-on, Pro ₹1,499–2,499 (WhatsApp Business API,
- * multi-GSTIN, audit log). Changing prices here alone would break billing
- * (amounts are charged in billing-settings / payments API), seat
- * enforcement and existing subscribers, so it needs a coordinated change
- * with the payments workstream plus grandfathering rules.
- */
-export const PRICING_RESTRUCTURE_PROPOSAL =
-  "Solo/Team(per-seat)/Pro restructure proposed in audit; not implemented — needs owner pricing decision + billing/seat-enforcement changes.";

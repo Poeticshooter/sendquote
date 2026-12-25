@@ -1,5 +1,5 @@
 import { createClient } from "./supabase/server";
-import { PLAN_LIMITS } from "./plan-limits";
+import { PLAN_LIMITS, normalizePlanId } from "./plan-limits";
 import type { PlanTier } from "./plan-limits";
 
 export { PLAN_LIMITS };
@@ -16,7 +16,8 @@ export async function getUserPlan(): Promise<{ plan: PlanTier; limits: typeof PL
     .eq("user_id", user.id)
     .single();
 
-  let plan = (profile?.plan || "free") as PlanTier;
+  // Legacy stored "growth" normalizes to "pro"; unknown values to free.
+  let plan = normalizePlanId(profile?.plan);
   // An expired or cancelled subscription falls back to free limits,
   // even if the stored plan name still says otherwise.
   const expired = !!profile?.plan_expiry &&
@@ -29,21 +30,28 @@ export async function getUserPlan(): Promise<{ plan: PlanTier; limits: typeof PL
   return { plan, limits };
 }
 
+/**
+ * Active-deal-room cap. Free = 3 active deal rooms (draft, sent,
+ * opened or changes_requested, not deleted); accepted/expired/lost
+ * quotes free up a slot. Paid plans are unlimited and skip the count.
+ */
+export const ACTIVE_DEAL_ROOM_STATUSES = ["draft", "sent", "opened", "changes_requested"] as const;
+
 export async function checkQuoteLimit(): Promise<{ allowed: boolean; used: number; limit: number }> {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) throw new Error("Not authenticated");
 
   const plan = await getUserPlan();
-  const limit = plan.limits.quotes_per_month;
-
-  const startOfMonth = startOfCurrentMonthIST();
+  const limit = plan.limits.active_deal_rooms;
+  if (limit >= 99999) return { allowed: true, used: 0, limit };
 
   const { count } = await supabase
     .from("quotes")
     .select("*", { count: "exact", head: true })
     .eq("user_id", user.id)
-    .gte("created_at", startOfMonth.toISOString());
+    .eq("is_deleted", false)
+    .in("status", [...ACTIVE_DEAL_ROOM_STATUSES]);
 
   const used = count || 0;
   return { allowed: used < limit, used, limit };
@@ -58,7 +66,7 @@ function startOfCurrentMonthIST(): Date {
 }
 
 /**
- * AI generation cap. Free (Starter) includes 5 generations/month for
+ * AI generation cap. Free includes 5 generations/month for
  * activation; paid plans are effectively unlimited (see plans.ts).
  * Usage is counted from analytics_events rows written by
  * recordAiGeneration() — no extra table/migration needed, and RLS only

@@ -67,7 +67,7 @@ export type InvoiceStatus = 'pending' | 'paid' | 'overdue' | 'cancelled'
 
 export type SubscriptionStatus = 'active' | 'inactive' | 'cancelled' | 'expired'
 
-export type PlanType = 'free' | 'growth' | 'pro' | 'enterprise'
+export type PlanType = 'free' | 'pro' | 'studio' | 'enterprise' | 'growth' // 'growth' = legacy, normalizes to 'pro'
 
 export type TeamRole = 'admin' | 'member' | 'viewer'
 

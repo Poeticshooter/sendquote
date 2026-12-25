@@ -1,6 +1,7 @@
 import { initProviders, generateWithFallback } from "./providers";
 import { getCachedResponse, setCachedResponse } from "./cache";
 import * as Sentry from "@sentry/nextjs";
+import { isInteriorDescription, pickInteriorTemplate, templateLineItems } from "@/lib/interior-boq";
 
 let aiProviders: ReturnType<typeof initProviders> | null = null;
 
@@ -86,8 +87,18 @@ const industryTemplates: Record<string, { items: GeneratedLineItem[]; notes: str
   },
 };
 
+// Interior fallback comes from the BOQ pack (room-wise, Pune rate
+// ranges at midpoint, editable). Kept dynamic so 2BHK/3BHK/kitchen
+// descriptions each get the closest template.
+function interiorTemplateFor(description: string) {
+  const template = pickInteriorTemplate(description);
+  return { items: templateLineItems(template), notes: template.notes, terms: template.terms };
+}
+
 function detectIndustry(description: string): string {
   const lower = description.toLowerCase();
+  // Interior first: "interior design" must not fall into brand design.
+  if (isInteriorDescription(description)) return "interior";
   if (lower.includes("website") || lower.includes("web") || lower.includes("landing page") || lower.includes("ecommerce") || lower.includes("shopify")) return "website";
   if (lower.includes("consult") || lower.includes("advisory") || lower.includes("strategy") || lower.includes("coach")) return "consulting";
   if (lower.includes("software") || lower.includes("app") || lower.includes("saas") || lower.includes("mobile app") || lower.includes("platform") || lower.includes("api")) return "software";
@@ -97,6 +108,7 @@ function detectIndustry(description: string): string {
 }
 
 function generateItems(description: string, industry: string): GeneratedLineItem[] {
+  if (industry === "interior") return interiorTemplateFor(description).items;
   const template = industryTemplates[industry];
   if (!template) return industryTemplates["consulting"].items;
 
@@ -123,7 +135,7 @@ export async function generateQuoteAI(description: string): Promise<GeneratedQuo
   if (getProviders().length === 0) {
     const industry = detectIndustry(description);
     const items = generateItems(description, industry);
-    const template = industryTemplates[industry];
+    const template = industry === "interior" ? interiorTemplateFor(description) : industryTemplates[industry];
     const subtotal = items.reduce((s, i) => s + i.quantity * i.rate, 0);
 
     return {
@@ -150,7 +162,7 @@ Respond with ONLY valid JSON (no markdown, no explanations):
 }
 
 Guidelines:
-- 3-6 line items with realistic B2B pricing
+- 3-6 line items with realistic B2B pricing (for interior/BOQ work: 10-18 room-wise line items prefixed with the room, e.g. "Kitchen — Modular base + wall units (rft)", with quantity in sq.ft/rft/nos and realistic Pune rates; mark add-ons with an "Optional: " prefix; terms with a 10% booking advance and staged payments)
 - Items should cover the full scope implied by the description
 - Notes should explain what's included/excluded, and suggest a "good/better/best" tier if applicable
 - Terms should specify payment schedule
@@ -196,7 +208,7 @@ Guidelines:
   } catch {
     const industry = detectIndustry(description);
     const items = generateItems(description, industry);
-    const template = industryTemplates[industry];
+    const template = industry === "interior" ? interiorTemplateFor(description) : industryTemplates[industry];
     return {
       items,
       notes: template?.notes || "",

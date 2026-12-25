@@ -6,7 +6,7 @@ import { v4 as uuid } from "uuid";
 
 const PUBLIC_PATHS = new Set([
   "/", "/login", "/signup", "/onboarding", "/forgot-password",
-  "/pricing", "/blog", "/docs", "/changelog", "/faq", "/contact",
+  "/pricing", "/demo", "/blog", "/docs", "/changelog", "/faq", "/contact",
   "/privacy", "/terms", "/features", "/comparisons", "/about",
 ]);
 

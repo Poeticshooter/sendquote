@@ -1,4 +1,6 @@
 export interface CrmQuote {
+  /** SendQuote user who owns the quote. Required for CRM scoping below. */
+  owner_user_id?: string | null;
   id: string;
   quote_number: string;
   client_name: string;
@@ -96,6 +98,20 @@ export async function syncQuoteToCrm(quote: CrmQuote): Promise<{
   errors: string[];
 }> {
   const results: { hubspot?: SyncResult; pipedrive?: SyncResult; errors: string[] } = { errors: [] };
+
+  // Scope guard (audit High): HUBSPOT_API_KEY / PIPEDRIVE_API_KEY are the
+  // OPERATOR's credentials — there are no per-user CRM connections yet.
+  // Sending every tenant's client name/amount/quote URL into the
+  // operator's CRM leaks customer data across accounts. Until per-user
+  // CRM credentials exist, only sync quotes owned by the operator account
+  // named in CRM_SYNC_OWNER_USER_ID. Fail closed when unset/mismatched.
+  const operatorUserId = process.env.CRM_SYNC_OWNER_USER_ID;
+  if (!operatorUserId || quote.owner_user_id !== operatorUserId) {
+    results.errors.push(
+      "CRM sync is not configured for this account (per-user CRM connections are not available yet)"
+    );
+    return results;
+  }
 
   if (process.env.HUBSPOT_API_KEY) {
     results.hubspot = await syncToHubspot(process.env.HUBSPOT_API_KEY, quote);

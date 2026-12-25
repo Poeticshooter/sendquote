@@ -218,7 +218,9 @@ describe("Plan Gates", () => {
   it("free plan has limited access", async () => {
     const { canAccess } = await import("@/lib/plan-limits");
     
-    expect(canAccess("ai_generation", "free")).toBe(false);
+    // Free Starter includes 5 AI generations/month (activation);
+    // the monthly cap is enforced in plan-gates, not by canAccess.
+    expect(canAccess("ai_generation", "free")).toBe(true);
     expect(canAccess("crm_sync", "free")).toBe(false);
     expect(canAccess("api_access", "free")).toBe(false);
   });

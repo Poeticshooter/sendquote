@@ -1,13 +1,13 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { detectBot, rateLimitCheck } from "@/lib/security";
-import { verifyOrigin } from "@/lib/security/csrf";
+import { verifyOrigin, shouldSkipCsrfForMachineRequest } from "@/lib/security/csrf";
 import { v4 as uuid } from "uuid";
 
 const PUBLIC_PATHS = new Set([
   "/", "/login", "/signup", "/onboarding", "/forgot-password",
   "/pricing", "/blog", "/docs", "/changelog", "/faq", "/contact",
-  "/privacy", "/terms", "/features", "/comparisons",
+  "/privacy", "/terms", "/features", "/comparisons", "/about",
 ]);
 
 const CSRF_SKIP_PREFIXES = [
@@ -67,7 +67,7 @@ export async function middleware(request: NextRequest) {
 
     // CSRF protection for state-changing methods
     const method = request.method;
-    if (["POST", "PUT", "PATCH", "DELETE"].includes(method) && !shouldSkipCsrf(pathname)) {
+    if (["POST", "PUT", "PATCH", "DELETE"].includes(method) && !shouldSkipCsrf(pathname) && !shouldSkipCsrfForMachineRequest(request, pathname)) {
       const originResult = verifyOrigin(request);
       if (!originResult.ok) {
         return NextResponse.json(
@@ -88,12 +88,19 @@ export async function middleware(request: NextRequest) {
     pathname.startsWith("/api/") ||
     pathname.startsWith("/_next/") ||
     pathname.startsWith("/blog/") ||
+    pathname.startsWith("/comparisons/") ||
     pathname.startsWith("/auth/");
 
   if (isPublic) {
     const resp = NextResponse.next();
     applySecurityHeaders(resp, requestId);
-    resp.headers.set("X-Robots-Tag", "index, follow, max-snippet:-1");
+    // /q/<token> is a bearer link to a customer's quote — never index it.
+    resp.headers.set(
+      "X-Robots-Tag",
+      pathname.startsWith("/q/")
+        ? "noindex, nofollow, noarchive"
+        : "index, follow, max-snippet:-1"
+    );
     return resp;
   }
 

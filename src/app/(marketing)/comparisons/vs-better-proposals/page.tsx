@@ -39,9 +39,9 @@ const features = [
 
 const pricingData = {
   ours: [
-    { plan: "Starter (Free)", price: "$0", features: "50 quotes/month, e-sign, basic templates" },
-    { plan: "Pro", price: "$19/mo", features: "Unlimited quotes, AI drafting, workflows" },
-    { plan: "Business", price: "$49/mo", features: "Deal rooms, team, custom branding" },
+    { plan: "Starter (Free)", price: "₹0", features: "5 quotes/month, 5 AI generations/month, 1 seat, e-sign, deal-room link" },
+    { plan: "Growth", price: "₹499/mo", features: "Unlimited quotes & AI, 5 seats, CRM sync (HubSpot/Pipedrive), buyer chat" },
+    { plan: "Pro", price: "₹999/mo", features: "Everything in Growth, 20 seats, branded deal rooms, API, contracts" },
   ],
   theirs: [
     { plan: "Solo", price: "$29/mo", features: "5 proposals/month, 1 user, basic templates" },
@@ -91,7 +91,7 @@ const productSchema = {
     "@type": "AggregateOffer",
     priceCurrency: "INR",
     lowPrice: "0",
-    highPrice: "1999",
+    highPrice: "999",
     offerCount: "3",
   },
 };
@@ -232,7 +232,7 @@ export default function VsBetterProposalsPage() {
               { icon: Sparkles, title: "AI-Powered Drafting", desc: "Better Proposals has no AI. SendQuote generates complete quotes from a brief description in seconds." },
               { icon: IndianRupee, title: "INR Pricing & GST", desc: "Built-in GST rates, INR pricing, and tax-compliant invoices. Better Proposals lacks Indian tax support." },
               { icon: Wallet, title: "Razorpay Native", desc: "Accept UPI, cards, and net banking inside the quote. Better Proposals doesn&apos;t support Razorpay." },
-              { icon: Infinity, title: "Free Tier", desc: "Start free with 50 quotes/month. Better Proposals only offers a 14-day trial." },
+              { icon: Infinity, title: "Free Tier", desc: "Start free with 5 quotes/month. Better Proposals only offers a 14-day trial." },
               { icon: Smartphone, title: "Mobile App", desc: "Send and manage quotes from your phone. Better Proposals has no mobile app." },
               { icon: Users, title: "Deal Rooms", desc: "Clients can negotiate and counter-offer inside the quote. Better Proposals lacks deal rooms entirely." },
             ].map((item, _idx) => {
@@ -259,7 +259,7 @@ export default function VsBetterProposalsPage() {
               { q: "Is SendQuote better than Better Proposals?", a: "Yes, especially for Indian businesses. SendQuote offers AI-powered quote drafting, GST support, Razorpay payments, and a free tier. Better Proposals is simpler but lacks AI, Indian localisation, and has no free plan." },
               { q: "Does Better Proposals have AI drafting?", a: "No. Better Proposals relies on manual template creation. SendQuote uses AI to generate complete quotes from a brief description in under 60 seconds." },
               { q: "Does Better Proposals support Indian payments?", a: "No. Better Proposals does not support Razorpay or other Indian payment gateways. SendQuote has native Razorpay integration." },
-              { q: "Is there a free alternative to Better Proposals?", a: "Yes. SendQuote offers a free Starter plan with 50 quotes/month, e-signature, and basic templates — no credit card required." },
+              { q: "Is there a free alternative to Better Proposals?", a: "Yes. SendQuote offers a free Starter plan with 5 quotes/month, e-signature, and basic templates — no credit card required." },
             ].map((faq) => (
               <details key={faq.q} className="group bg-card border border-border rounded-xl overflow-hidden">
                 <summary className="flex items-center justify-between p-4 cursor-pointer text-foreground font-medium text-sm list-none transition-colors duration-200 hover:text-primary">

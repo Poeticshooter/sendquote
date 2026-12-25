@@ -11,7 +11,8 @@ import { m } from "@/components/shared/motion-client";
 const navLinks = [
   { href: "/features", label: "Features" },
   { href: "/pricing", label: "Pricing" },
-  { href: "/docs", label: "Docs" },
+  { href: "/comparisons", label: "Comparisons" },
+  { href: "/about", label: "About" },
   { href: "/faq", label: "FAQ" },
 ];
 
@@ -31,7 +32,7 @@ export function Navbar() {
             <Link
               key={link.href}
               href={link.href}
-              className="text-sm text-muted-foreground hover:text-white transition-colors"
+              className="text-sm text-muted-foreground hover:text-foreground transition-colors"
             >
               {link.label}
             </Link>
@@ -40,7 +41,7 @@ export function Navbar() {
 
         <div className="hidden md:flex items-center gap-3">
           <ThemeToggle />
-          <Link href="/login" className={buttonVariants({ variant: "ghost", className: "text-muted-foreground hover:text-white" })}>Sign In</Link>
+          <Link href="/login" className={buttonVariants({ variant: "ghost", className: "text-muted-foreground hover:text-foreground" })}>Sign In</Link>
           <Link href="/signup" className="inline-flex h-9 items-center justify-center rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 transition-all">Get Started</Link>
         </div>
 
@@ -58,7 +59,7 @@ export function Navbar() {
         >
           <nav className="flex flex-col gap-2">
             {navLinks.map((link) => (
-              <Link key={link.href} href={link.href} className="rounded-lg px-3 py-2 text-sm text-muted-foreground hover:bg-muted/30 hover:text-white" onClick={() => setMobileOpen(false)}>{link.label}</Link>
+              <Link key={link.href} href={link.href} className="rounded-lg px-3 py-2 text-sm text-muted-foreground hover:bg-muted/30 hover:text-foreground" onClick={() => setMobileOpen(false)}>{link.label}</Link>
             ))}
             <hr className="border-border my-2" />
             <Link href="/login" className="rounded-lg px-3 py-2 text-sm text-muted-foreground" onClick={() => setMobileOpen(false)}>Sign In</Link>

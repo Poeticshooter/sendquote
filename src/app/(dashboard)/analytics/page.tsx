@@ -51,7 +51,9 @@ export default function AnalyticsPage() {
     fetch("/api/analytics")
       .then((r) => r.json())
       .then((d) => {
-        setData(d);
+        // Only accept a well-formed payload; an error body has no totals
+        // and would crash the render below.
+        setData(d && d.totals && d.revenue ? d : null);
         setLoading(false);
       })
       .catch(() => setLoading(false));

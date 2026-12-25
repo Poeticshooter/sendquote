@@ -19,8 +19,7 @@ export default function ComparisonsPage() {
             SendQuote vs <span className="text-primary">The Competition</span>
           </h1>
           <p className="mt-4 text-lg text-muted-foreground max-w-2xl mx-auto">
-            We pit SendQuote head-to-head against the top quoting and proposal tools.
-            No fluff, no bias — just honest feature-by-feature breakdowns so you can decide.
+            We compare SendQuote with the tools Indian service businesses actually weigh it against — including where they beat us. Competitor prices as checked in December 2026; verify current pricing on their sites.
           </p>
         </section>
 
@@ -34,9 +33,9 @@ export default function ComparisonsPage() {
           </h2>
           <div className="grid sm:grid-cols-3 gap-4">
             {[
-              { icon: Zap, title: "AI-First Quoting", desc: "Generate complete quotes from a brief description in under 60 seconds. No other tool does this." },
+              { icon: Zap, title: "AI-First Quoting", desc: "Draft GST-ready quotes from a brief description, then negotiate, sign and collect payment in the same link." },
               { icon: IndianRupee, title: "Built for India", desc: "INR pricing, GST support, Razorpay integration — purpose-built for Indian businesses." },
-              { icon: Sparkles, title: "Free to Start", desc: "A generous free tier with 50 quotes/month. Most competitors charge $29-49/mo just to begin." },
+              { icon: Sparkles, title: "Free to Start", desc: "Starter is free: 5 quotes + 5 AI generations/month, no card. Growth is ₹499/mo for a 5-seat workspace." },
             ].map((item) => {
               const Icon = item.icon;
               return (

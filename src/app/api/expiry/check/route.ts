@@ -5,10 +5,11 @@ import { sendEmail } from "@/lib/email/send";
 import { wrapEmail } from "@/lib/email/templates";
 import { verifyCronSecret } from "@/lib/security/cron";
 import { escapeHtml } from "@/lib/email/escape";
+import { FOLLOWUP_ELIGIBLE_STATUSES } from "@/lib/followup/eligibility";
 
 export const dynamic = "force-dynamic";
 
-export async function POST(request: Request) {
+async function handler(request: Request) {
   if (!verifyCronSecret(request)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -25,10 +26,12 @@ export async function POST(request: Request) {
     const { data: expiringQuotes } = await admin
       .from("quotes")
       .select("id, quote_number, client_name, client_email, total, public_token, user_id, valid_until")
-      .eq("status", "sent")
+      .in("status", [...FOLLOWUP_ELIGIBLE_STATUSES])
+      .or("is_deleted.is.null,is_deleted.eq.false")
       .gte("valid_until", targetDate.toISOString())
       .lte("valid_until", dayEnd.toISOString());
 
+    let expiringAlerts = 0;
     if (expiringQuotes) {
       for (const quote of expiringQuotes) {
         const { data: profile } = await admin
@@ -41,7 +44,18 @@ export async function POST(request: Request) {
 
         const recipientEmail = quote.client_email;
         if (!recipientEmail) continue;
-        await sendEmail({
+
+        // Dedupe: a same-day cron retry must not re-send the 3-day warning.
+        const { count: alreadyWarned } = await admin
+          .from("cron_reminders")
+          .select("*", { count: "exact", head: true })
+          .eq("quote_id", quote.id)
+          .eq("reminder_type", "expiry_warning_3d")
+          // Windowed so a quote whose validity was extended can warn again.
+          .gte("sent_at", new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString());
+        if (alreadyWarned && alreadyWarned > 0) continue;
+
+        const result = await sendEmail({
           to: [recipientEmail],
           subject: `Quote ${quote.quote_number} is expiring soon`,
           html: wrapEmail(`
@@ -57,23 +71,37 @@ export async function POST(request: Request) {
             </div>
           `),
         });
+        if (result.success) {
+          expiringAlerts++;
+          await admin.from("cron_reminders").insert({
+            quote_id: quote.id,
+            reminder_type: "expiry_warning_3d",
+            sent_at: now,
+          });
+        }
       }
     }
 
     const { data: overdueQuotes } = await admin
       .from("quotes")
       .select("id")
-      .eq("status", "sent")
+      .in("status", [...FOLLOWUP_ELIGIBLE_STATUSES])
+      .or("is_deleted.is.null,is_deleted.eq.false")
       .lt("valid_until", now);
 
     if (overdueQuotes?.length) {
       const ids = overdueQuotes.map(q => q.id);
-      await admin.from("quotes").update({ status: "expired", updated_at: now }).in("id", ids);
+      // Status guard: never flip a quote accepted/lost in the meantime.
+      await admin.from("quotes").update({ status: "expired", updated_at: now })
+        .in("id", ids).in("status", [...FOLLOWUP_ELIGIBLE_STATUSES]);
+      // No follow-ups for quotes that just expired.
+      await admin.from("followup_schedule").update({ status: "cancelled" })
+        .in("quote_id", ids).eq("status", "pending");
     }
 
     return NextResponse.json({
       checked: true,
-      expiringAlerts: expiringQuotes?.length || 0,
+      expiringAlerts,
       autoExpired: overdueQuotes?.length || 0,
     });
   } catch (e) {
@@ -82,3 +110,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Failed" }, { status: 500 });
   }
 }
+
+// Vercel Cron sends GET; POST kept for the cron dispatcher / manual runs.
+// Both go through the same CRON_SECRET check (fail-closed) in the handler.
+export const GET = handler;
+export const POST = handler;

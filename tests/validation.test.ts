@@ -88,7 +88,7 @@ describe("CreateQuoteSchema", () => {
 describe("AcceptQuoteSchema", () => {
   it("passes with valid data", () => {
     const result = AcceptQuoteSchema.safeParse({
-      public_token: "abc-123",
+      public_token: "550e8400-e29b-41d4-a716-446655440000",
       signature_data: "data:image/png;base64,...",
     });
     expect(result.success).toBe(true);
@@ -103,7 +103,7 @@ describe("AcceptQuoteSchema", () => {
 
   it("rejects empty signature", () => {
     const result = AcceptQuoteSchema.safeParse({
-      public_token: "abc-123",
+      public_token: "550e8400-e29b-41d4-a716-446655440000",
       signature_data: "",
     });
     expect(result.success).toBe(false);

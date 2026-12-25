@@ -5,89 +5,34 @@ import { m } from "@/components/shared/motion-client";
 import Link from "next/link";
 import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
+import {
+  PUBLIC_PLANS,
+  PRICING_NOTES,
+  ANNUAL_SAVING_LABEL,
+  annualPerMonthInr,
+  annualSavingInr,
+  formatInr,
+} from "@/lib/plans";
 
 type BillingPeriod = "monthly" | "annual";
 
-interface Tier {
-  name: string;
-  monthlyPrice: string;
-  annualPrice: string;
-  annualPerMonth: string;
-  annualSaving: string;
-  description: string;
-  features: string[];
-  disabled: string[];
-  href: string;
-  featured: boolean;
-  ctaMonthly: string;
-  ctaAnnual: string;
-}
-
-const tiers: Tier[] = [
-  {
-    name: "Starter",
-    monthlyPrice: "0",
-    annualPrice: "0",
-    annualPerMonth: "0",
-    annualSaving: "",
-    description: "Try before you buy.",
-    features: [
-      "5 quotes/month", "Basic templates", "E-signature",
-      "Email support",
-    ],
-    disabled: ["AI quote generation", "CRM sync", "Approval workflows", "AI follow-ups", "Buyer chat", "Analytics", "API access"],
-    href: "/signup",
-    featured: false,
-    ctaMonthly: "Get Started",
-    ctaAnnual: "Get Started",
-  },
-  {
-    name: "Growth",
-    monthlyPrice: "499",
-    annualPrice: "4,990",
-    annualPerMonth: "416",
-    annualSaving: "Saves ₹998",
-    description: "For serious sales teams.",
-    features: [
-      "Unlimited quotes", "AI quote generation", "CRM sync (HubSpot + Pipedrive)",
-      "Approval workflows", "AI-powered follow-ups", "In-quote buyer chat",
-      "Win/loss analytics", "Priority support",
-    ],
-    disabled: [],
-    href: "/signup",
-    featured: true,
-    ctaMonthly: "Start Free Trial",
-    ctaAnnual: "Get Started with Annual",
-  },
-  {
-    name: "Pro",
-    monthlyPrice: "999",
-    annualPrice: "9,990",
-    annualPerMonth: "833",
-    annualSaving: "Saves ₹1,998",
-    description: "For scaling businesses.",
-    features: [
-      "Everything in Growth", "Branded deal rooms", "Contract automation",
-      "Custom branding & domain", "API access & webhooks",
-      "Multi-team governance", "Dedicated account manager",
-    ],
-    disabled: [],
-    href: "/signup",
-    featured: false,
-    ctaMonthly: "Contact Sales",
-    ctaAnnual: "Get Started with Annual",
-  },
-];
-
+/**
+ * All prices, seats, limits and features come from src/lib/plans.ts —
+ * the single source of truth. Do not hard-code amounts here.
+ */
 export function PricingTable() {
   const [billing, setBilling] = useState<BillingPeriod>("monthly");
+  const isAnnual = billing === "annual";
 
   return (
     <section className="border-t border-border px-4 py-24 sm:px-6 lg:px-8" id="pricing">
       <div className="mx-auto max-w-7xl">
         <m.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="mx-auto max-w-2xl text-center">
           <h2 className="text-3xl font-bold tracking-tight sm:text-4xl text-foreground">Simple, Transparent Pricing</h2>
-          <p className="mt-4 text-lg text-muted-foreground">Start free. Upgrade as you grow. All prices in INR.</p>
+          <p className="mt-4 text-lg text-muted-foreground">
+            Start free — 5 quotes and 5 AI generations every month, no card required.
+            Upgrade when you outgrow it. Prices are per workspace, seats included.
+          </p>
         </m.div>
 
         {/* Billing Toggle */}
@@ -99,7 +44,7 @@ export function PricingTable() {
                 "rounded-md px-4 py-2 text-sm font-medium transition-colors duration-200",
                 billing === "monthly"
                   ? "bg-primary text-primary-foreground"
-                  : "text-muted-foreground hover:text-white"
+                  : "text-muted-foreground hover:text-foreground"
               )}
             >
               Monthly
@@ -110,7 +55,7 @@ export function PricingTable() {
                 "rounded-md px-4 py-2 text-sm font-medium transition-colors duration-200",
                 billing === "annual"
                   ? "bg-primary text-primary-foreground"
-                  : "text-muted-foreground hover:text-white"
+                  : "text-muted-foreground hover:text-foreground"
               )}
             >
               Annual{" "}
@@ -120,58 +65,60 @@ export function PricingTable() {
                   ? "bg-primary-foreground/20 text-primary-foreground"
                   : "bg-primary/20 text-primary"
               )}>
-                Save 20%
+                {ANNUAL_SAVING_LABEL}
               </span>
             </button>
           </div>
         </div>
 
         <div className="mt-12 grid grid-cols-1 gap-4 lg:grid-cols-3">
-          {tiers.map((tier, i) => {
-            const isAnnual = billing === "annual";
-            const displayPrice = isAnnual ? tier.annualPrice : tier.monthlyPrice;
+          {PUBLIC_PLANS.map((plan, i) => {
+            const displayPrice = isAnnual ? plan.annualInr : plan.monthlyInr;
             const displayPeriod = isAnnual ? "/yr" : "/mo";
-            const cta = isAnnual ? tier.ctaAnnual : tier.ctaMonthly;
+            const cta = plan.monthlyInr === 0 ? "Start Free" : `Start with ${plan.name}`;
 
             return (
               <m.div
-                key={tier.name}
+                key={plan.id}
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-50px" }}
                 transition={{ delay: i * 0.1 }}
                 className={cn(
                   "relative rounded-2xl border p-8 transition-all duration-500",
-                  tier.featured
+                  plan.featured
                     ? "border-primary/30 bg-gradient-to-b from-primary/5 to-transparent"
                     : "border-border bg-muted/20"
                 )}
               >
-                {tier.featured && (
+                {plan.featured && (
                   <div className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-gradient-to-r from-primary to-[#06D6A0] px-4 py-1 text-xs font-semibold text-primary-foreground shadow-lg">
                     Most Popular
                   </div>
                 )}
-                <h3 className="text-lg font-semibold text-foreground">{tier.name}</h3>
-                <p className="mt-1 text-sm text-muted-foreground">{tier.description}</p>
+                <h3 className="text-lg font-semibold text-foreground">{plan.name}</h3>
+                <p className="mt-1 text-sm text-muted-foreground">{plan.description}</p>
                 <div className="mt-6">
-                  <span className="text-4xl font-bold text-foreground">₹{displayPrice}</span>
+                  <span className="text-4xl font-bold text-foreground">{formatInr(displayPrice)}</span>
                   <span className="ml-1 text-sm text-muted-foreground">{displayPeriod}</span>
-                  {isAnnual && tier.annualPerMonth !== "0" && (
-                    <span className="ml-2 text-xs text-foreground/30">
-                      (₹{tier.annualPerMonth}/mo)
+                  {isAnnual && plan.monthlyInr > 0 && (
+                    <span className="ml-2 text-xs text-muted-foreground">
+                      ({formatInr(annualPerMonthInr(plan))}/mo)
                     </span>
                   )}
-                  {isAnnual && tier.annualSaving && (
+                  {isAnnual && plan.monthlyInr > 0 && (
                     <div className="mt-1">
                       <span className="inline-block rounded-full bg-primary/15 px-2.5 py-0.5 text-xs font-medium text-primary">
-                        {tier.annualSaving}
+                        Saves {formatInr(annualSavingInr(plan))} a year
                       </span>
                     </div>
                   )}
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    {plan.seatsIncluded} seat{plan.seatsIncluded === 1 ? "" : "s"} included · per workspace, not per seat
+                  </p>
                 </div>
                 <ul className="mt-8 space-y-3">
-                  {tier.features.map((feat) => (
+                  {plan.features.map((feat) => (
                     <li key={feat} className="flex items-start gap-3">
                       <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
                       <span className="text-sm text-foreground/80">{feat}</span>
@@ -179,12 +126,12 @@ export function PricingTable() {
                   ))}
                 </ul>
                 <Link
-                  href={tier.href}
+                  href="/signup"
                   className={cn(
                     "mt-8 flex h-10 w-full items-center justify-center rounded-xl text-sm font-semibold transition-all",
-                    tier.featured
+                    plan.featured
                       ? "bg-primary text-primary-foreground hover:bg-primary/90"
-                      : "border border-border text-muted-foreground hover:bg-muted/30 hover:text-white"
+                      : "border border-border text-muted-foreground hover:bg-muted/30 hover:text-foreground"
                   )}
                 >
                   {cta}
@@ -192,6 +139,19 @@ export function PricingTable() {
               </m.div>
             );
           })}
+        </div>
+
+        {/* Seats / GST / trial clarity */}
+        <div className="mx-auto mt-10 max-w-3xl rounded-2xl border border-border bg-muted/20 p-6">
+          <h3 className="text-sm font-semibold text-foreground">Good to know before you pay</h3>
+          <ul className="mt-3 space-y-2">
+            {PRICING_NOTES.map((note) => (
+              <li key={note} className="flex items-start gap-2 text-sm text-muted-foreground">
+                <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                <span>{note}</span>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </section>

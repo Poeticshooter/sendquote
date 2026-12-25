@@ -6,15 +6,15 @@ import { Footer } from "@/components/landing/footer";
 import { PLANS, PUBLIC_PLANS, BRAND } from "@/lib/plans";
 
 // Prices/limits come from src/lib/plans.ts — never hard-code them here.
-const growth = PLANS.growth;
 const pro = PLANS.pro;
+const studio = PLANS.studio;
 
 export const metadata: Metadata = {
-  title: `Pricing: Starter Free, Growth ₹${growth.monthlyInr}/mo, Pro ₹${pro.monthlyInr}/mo`,
-  description: `SendQuote pricing for Indian businesses — Starter is free (5 quotes + 5 AI generations/month, 1 seat). Growth at ₹${growth.monthlyInr}/mo (₹${growth.annualInr.toLocaleString("en-IN")}/yr, 5 seats) adds unlimited quotes/AI, CRM sync and buyer chat. Pro ₹${pro.monthlyInr}/mo (20 seats). Per workspace, not per seat. Cancel anytime.`,
+  title: `Pricing: Free, Pro ₹${pro.monthlyInr}/mo, Studio ₹${studio.monthlyInr}/mo for Interior Studios`,
+  description: `Interior quotation software pricing — Free covers 3 active deal rooms. Pro ₹${pro.monthlyInr}/mo (₹${pro.annualInr.toLocaleString("en-IN")}/yr, 3 seats) for unlimited deal rooms. Studio ₹${studio.monthlyInr}/mo (10 seats, approvals). Founding offer for first 50 Pune studios: Pro ₹499/mo locked 12 months + free rate-card setup.`,
   openGraph: {
-    title: `Pricing: Starter Free, Growth ₹${growth.monthlyInr}/mo, Pro ₹${pro.monthlyInr}/mo | ${BRAND.name}`,
-    description: `Start free with 5 quotes + 5 AI generations/month. Growth at ₹${growth.monthlyInr}/mo includes unlimited AI generation, e-signatures, CRM sync, and buyer chat.`,
+    title: `Pricing: Free, Pro ₹${pro.monthlyInr}/mo, Studio ₹${studio.monthlyInr}/mo | ${BRAND.name}`,
+    description: `Start free with 3 active deal rooms. Pro at ₹${pro.monthlyInr}/mo includes unlimited deal rooms, room-wise BOQ, e-sign and UPI advance collection.`,
   },
 };
 
@@ -24,13 +24,13 @@ const reviewSchema = {
     {
       "@type": "Product",
       name: "SendQuote",
-      description: "AI-powered quoting and revenue workflow platform",
+      description: "Interior quotation software for design-and-build studios",
       brand: { "@type": "Brand", name: "SendQuote" },
       offers: {
         "@type": "AggregateOffer",
         priceCurrency: "INR",
         lowPrice: 0,
-        highPrice: pro.monthlyInr,
+        highPrice: studio.monthlyInr,
         offerCount: PUBLIC_PLANS.length,
         offers: PUBLIC_PLANS.flatMap((plan) => [
           { "@type": "Offer", name: `${plan.name} (monthly)`, price: plan.monthlyInr, priceCurrency: "INR" },
@@ -42,13 +42,13 @@ const reviewSchema = {
     },
     {
       "@type": "HowTo",
-      name: "How to Create a Quote with SendQuote",
+      name: "How to Send an Interior Quote with SendQuote",
       description: "Create and send a professional quote in 4 simple steps.",
       step: [
-        { "@type": "HowToStep", name: "Describe", text: "Describe your project briefly to AI" },
-        { "@type": "HowToStep", name: "Review", text: "AI generates line items and pricing. Review and adjust." },
-        { "@type": "HowToStep", name: "Send", text: "Share an interactive quote link with your client" },
-        { "@type": "HowToStep", name: "Close", text: "Client signs and pays — deal closed in minutes" },
+        { "@type": "HowToStep", name: "Build BOQ", text: "Build a room-wise BOQ from your rate card, Excel CSV import, or AI drafting" },
+        { "@type": "HowToStep", name: "Review", text: "Review rates and optional add-on lines before sending" },
+        { "@type": "HowToStep", name: "Send", text: "Share the deal-room link on WhatsApp" },
+        { "@type": "HowToStep", name: "Close", text: "Client e-signs and pays the UPI booking advance on the same link" },
       ],
     },
   ],
@@ -62,7 +62,7 @@ export default function PricingPage() {
       <main>
         <div className="px-4 pt-16 pb-8 text-center">
           <h1 className="text-4xl font-bold tracking-tight">Pricing</h1>
-          <p className="mt-4 text-lg text-muted-foreground">Start free. Upgrade as you grow. Per workspace, seats included — no per-seat surprises.</p>
+          <p className="mt-4 text-lg text-muted-foreground">For interior design-and-build studios. Per workspace, seats included — monthly billing, no annual lock-in required.</p>
         </div>
         <PricingTable />
         <CTASection />

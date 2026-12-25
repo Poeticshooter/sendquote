@@ -20,21 +20,21 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: { default: "SendQuote — AI-Powered Quoting for Indian Businesses", template: "%s | SendQuote" },
-  description: "SendQuote helps Indian businesses draft GST-ready quotes with AI, send interactive deal rooms, collect e-signatures and accept Razorpay payments. Free Starter plan: 5 quotes + 5 AI generations/month.",
-  keywords: ["quote software India", "GST invoice generator", "AI quotes", "quoting platform", "e-signature", "quotation software", "Indian business tools", "SendQuote", "quote maker India", "proposal software", "sales quoting software"],
+  title: { default: "SendQuote — Interior Quotation Software for Design-and-Build Studios", template: "%s | SendQuote" },
+  description: "Send a signed, advance-paid interior quote on WhatsApp today. Room-wise BOQ, option toggling, e-sign and UPI advance for owner-operated interior studios. Free plan: 3 active deal rooms.",
+  keywords: ["interior quotation software", "interior BOQ software India", "interior design quote software", "modular kitchen quotation software", "BOQ format for interiors", "interior estimate software Pune", "WhatsApp quote for interior designers", "GST quote software India", "SendQuote"],
   metadataBase: new URL("https://sendquote.in"),
   authors: [{ name: "SendQuote" }], creator: "SendQuote", publisher: "SendQuote", category: "Business Tools",
   openGraph: {
-    title: "SendQuote — AI-Powered Quoting for Indian Businesses",
-    description: "Draft GST-ready quotes with AI in about a minute. Send interactive deal rooms, collect e-signatures and Razorpay payments from one link.",
+    title: "SendQuote — Interior Quotation Software for Studios",
+    description: "Room-wise interior BOQ on one WhatsApp link: clients toggle options, e-sign and pay the UPI booking advance. Built for owner-operated design-and-build studios.",
     url: "https://sendquote.in", siteName: "SendQuote", locale: "en_IN", type: "website",
-    images: [{ url: "https://sendquote.in/og-image.webp", width: 1200, height: 630, alt: "SendQuote - AI Quote Generation Platform" }],
+    images: [{ url: "https://sendquote.in/og-image.webp", width: 1200, height: 630, alt: "SendQuote - Interior Quotation Software" }],
   },
   twitter: {
     card: "summary_large_image", site: "@sendquote", creator: "@sendquote",
-    title: "SendQuote — AI-Powered Quoting for Indian Businesses",
-    description: "Draft GST-ready quotes with AI in about a minute. Send interactive deal rooms, collect e-signatures and Razorpay payments from one link.",
+    title: "SendQuote — Interior Quotation Software for Studios",
+    description: "Room-wise interior BOQ on one WhatsApp link: clients toggle options, e-sign and pay the UPI booking advance. Built for owner-operated design-and-build studios.",
     images: ["https://sendquote.in/og-image.webp"],
   },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-video-preview": -1, "max-image-preview": "large", "max-snippet": -1 } },
@@ -58,7 +58,7 @@ const jsonLd = {
         { "@type": "ContactPoint", email: "sales@sendquote.in", contactType: "sales", availableLanguage: ["English", "Hindi"] },
       ],
       foundingDate: "2025",
-      description: "AI-powered quoting and revenue workflow platform for Indian businesses.",
+      description: "Quote-to-close system for owner-operated interior design-and-build studios: room-wise BOQ, WhatsApp deal room, e-sign and advance collection.",
     },
     {
       "@type": "SoftwareApplication", "@id": "https://sendquote.in/#software",
@@ -76,14 +76,14 @@ const jsonLd = {
             }]
           : []),
       ]),
-      featureList: ["AI quote generation", "Interactive deal rooms", "Buyer intent tracking", "E-signature", "GST invoices", "CRM integration", "Approval workflows", "Team collaboration"],
+      featureList: ["Room-wise interior BOQ", "CSV BOQ import", "AI BOQ drafting", "WhatsApp deal room", "Optional item toggling", "Client view tracking", "E-signature", "UPI advance collection", "GST invoices", "Day 1/3/7 follow-ups"],
       screenshot: "https://sendquote.in/og-image.webp",
       softwareVersion: "2.0",
     },
     {
       "@type": "WebSite", "@id": "https://sendquote.in/#website",
       url: "https://sendquote.in", name: "SendQuote",
-      description: "AI-powered quotation and revenue workflow platform for Indian businesses.",
+      description: "Interior quotation software for design-and-build studios in India.",
       publisher: { "@id": "https://sendquote.in/#organization" }, inLanguage: "en-IN",
       potentialAction: { "@type": "SearchAction", target: "https://sendquote.in/dashboard?q={search_term_string}", "query-input": "required name=search_term_string" },
     },

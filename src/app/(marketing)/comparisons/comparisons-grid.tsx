@@ -19,7 +19,7 @@ const comparisons = [
     tagline: "Closest Indian competitor — invoicing-first, proposal-light",
     whyWins: [
       "AI drafts the quote; deal room to negotiate & sign",
-      "Free Starter vs paid-only entry",
+      "Free plan (3 deal rooms) vs paid-only entry",
       "Buyer view tracking + in-quote chat (paid)",
       "Refrens wins on accounting breadth — we say so",
     ],
@@ -32,7 +32,7 @@ const comparisons = [
     whyWins: [
       "Proposal-to-payment flow, not full books",
       "AI drafting + negotiation in one link",
-      "₹499/mo workspace vs per-user accounting seats",
+      "₹999/mo studio workspace vs per-user accounting seats",
       "Zoho wins on GST filing & accounting depth",
     ],
   },

@@ -35,7 +35,7 @@ export default function ComparisonsPage() {
             {[
               { icon: Zap, title: "AI-First Quoting", desc: "Draft GST-ready quotes from a brief description, then negotiate, sign and collect payment in the same link." },
               { icon: IndianRupee, title: "Built for India", desc: "INR pricing, GST support, Razorpay integration — purpose-built for Indian businesses." },
-              { icon: Sparkles, title: "Free to Start", desc: "Starter is free: 5 quotes + 5 AI generations/month, no card. Growth is ₹499/mo for a 5-seat workspace." },
+              { icon: Sparkles, title: "Free to Start", desc: "Free covers 3 active deal rooms, no card. Pro is ₹999/mo per studio workspace with 3 seats included." },
             ].map((item) => {
               const Icon = item.icon;
               return (

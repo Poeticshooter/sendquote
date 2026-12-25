@@ -141,7 +141,7 @@ export function ComparisonPage({ data }: { data: ComparisonData }) {
 
         <section className="px-4 pb-24 text-center">
           <div className="max-w-xl mx-auto bg-card border border-border rounded-xl p-8">
-            <h2 className="text-2xl font-bold text-foreground">Try the free Starter plan</h2>
+            <h2 className="text-2xl font-bold text-foreground">Try the Free plan — 3 active deal rooms</h2>
             <p className="mt-2 text-muted-foreground">5 quotes + 5 AI generations a month. No credit card required.</p>
             <Link href="/signup" className="mt-6 inline-flex items-center gap-2 bg-primary text-primary-foreground font-semibold px-6 py-3 rounded-lg hover:bg-primary/90 transition-colors">
               Get Started Free <ArrowRight className="w-4 h-4" />

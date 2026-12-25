@@ -39,9 +39,9 @@ const features = [
 
 const pricingData = {
   ours: [
-    { plan: "Starter (Free)", price: "₹0", features: "5 quotes/month, 5 AI generations/month, 1 seat, e-sign, deal-room link" },
-    { plan: "Growth", price: "₹499/mo", features: "Unlimited quotes & AI, 5 seats, CRM sync (HubSpot/Pipedrive), buyer chat" },
-    { plan: "Pro", price: "₹999/mo", features: "Everything in Growth, 20 seats, branded deal rooms, API, contracts" },
+    { plan: "Free", price: "₹0", features: "3 active deal rooms, room-wise interior BOQ, 5 AI generations/month, 1 seat, e-sign, WhatsApp deal room" },
+    { plan: "Pro", price: "₹999/mo", features: "Unlimited deal rooms & AI BOQ drafting, 3 seats, own branding, CSV BOQ import, view alerts, follow-ups, client chat" },
+    { plan: "Studio", price: "₹2,499/mo", features: "Everything in Pro, 10 seats, approval workflows, contract automation, API & webhooks" },
   ],
   theirs: [
     { plan: "Basic", price: "$49/mo", features: "5 active proposals, 3 users, templates" },
@@ -91,7 +91,7 @@ const productSchema = {
     "@type": "AggregateOffer",
     priceCurrency: "INR",
     lowPrice: "0",
-    highPrice: "999",
+    highPrice: "2499",
     offerCount: "3",
   },
 };
@@ -259,7 +259,7 @@ export default function VsProposifyPage() {
               { q: "Is SendQuote better than Proposify?", a: "For most businesses, especially Indian SMBs, yes. SendQuote offers AI drafting, GST support, Razorpay payments, and a free tier. Proposify has beautiful templates but lacks AI, Indian localisation, and a free plan." },
               { q: "Does Proposify have AI quote generation?", a: "No. Proposify relies on manual template creation. SendQuote uses AI to generate complete quotes from a brief description in under 60 seconds." },
               { q: "Does Proposify support Indian payments?", a: "No. Proposify does not support Razorpay or other Indian payment gateways. SendQuote has native Razorpay integration for UPI, cards, and net banking." },
-              { q: "Is there a free alternative to Proposify?", a: "Yes. SendQuote offers a free Starter plan with 5 quotes/month, e-signature, and basic templates — no credit card required." },
+              { q: "Is there a free alternative to Proposify?", a: "Yes. SendQuote offers a Free plan with 3 active deal rooms, e-signature, and basic templates — no credit card required." },
             ].map((faq) => (
               <details key={faq.q} className="group bg-card border border-border rounded-xl overflow-hidden">
                 <summary className="flex items-center justify-between p-4 cursor-pointer text-foreground font-medium text-sm list-none transition-colors duration-200 hover:text-primary">

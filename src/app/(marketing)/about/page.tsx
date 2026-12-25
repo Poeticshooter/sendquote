@@ -72,7 +72,7 @@ export default function AboutPage() {
             <section>
               <h2 className="text-2xl font-semibold">Key Features</h2>
               <ul className="mt-3 space-y-2 text-muted-foreground">
-                <li>• <strong>AI Quote Generation</strong> — Describe your project, get draft line items, pricing and terms to review (5 free generations/month on Starter)</li>
+                <li>• <strong>AI Quote Generation</strong> — Describe your project, get draft line items, pricing and terms to review (5 free generations/month on Free)</li>
                 <li>• <strong>Interactive Deal Rooms</strong> — Clients can view, negotiate, sign, and pay in one page</li>
                 <li>• <strong>GST-Compliant Invoicing</strong> — Auto-generated invoices with CGST/SGST/IGST split on acceptance</li>
                 <li>• <strong>E-Signature Collection</strong> — Electronic signature capture built into the quote flow (for high-value contracts, take legal advice on execution formalities)</li>
@@ -100,7 +100,7 @@ export default function AboutPage() {
                 outcome statistics, because we won&apos;t invent them. We are running pilots
                 with Indian service businesses and will publish measured results — with
                 sources and dates — when we have them. Until then, judge us on the product:
-                the free Starter plan includes 5 quotes and 5 AI generations a month.
+                the Free plan includes 3 active deal rooms and 5 AI generations a month.
               </p>
             </section>
 

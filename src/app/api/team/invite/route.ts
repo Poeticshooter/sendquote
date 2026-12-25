@@ -5,6 +5,7 @@ import { v4 as uuid } from "uuid";
 import { success, parseError, requireAuth } from "@/lib/api-helper";
 import { checkMemoryRateLimit } from "@/lib/rate-limit";
 import { TeamInviteSchema } from "@/lib/api-validation";
+import { getUserPlan } from "@/lib/plan-gates";
 
 export async function POST(request: NextRequest) {
   try {
@@ -17,6 +18,22 @@ export async function POST(request: NextRequest) {
     const { email, role } = TeamInviteSchema.parse(body);
 
     const supabase = await createClient();
+
+    // Plan gate: seats include the account owner (free=1 seat, so no
+    // invites; growth=5 seats, so up to 4 invitees). Count existing
+    // invited/joined members before adding another.
+    const { limits } = await getUserPlan();
+    const { count } = await supabase
+      .from("team_members")
+      .select("*", { count: "exact", head: true })
+      .eq("account_user_id", user.id)
+      .neq("status", "removed");
+    if ((count ?? 0) + 1 /* owner */ + 1 /* new invite */ > limits.team_members) {
+      return NextResponse.json(
+        { error: `Your plan includes ${limits.team_members} seat(s). Upgrade to invite more team members.` },
+        { status: 403 }
+      );
+    }
 
     const { data, error } = await supabase
       .from("team_members")

@@ -14,6 +14,11 @@ export async function GET(request: NextRequest) {
       token_hash: tokenHash,
     });
     if (!error) {
+      // A recovery confirmation establishes a session whose only job is
+      // setting a new password — send it to the update page, not login.
+      if (type === "recovery") {
+        return NextResponse.redirect(`${origin}/update-password`);
+      }
       return NextResponse.redirect(`${origin}/login?confirmed=true`);
     }
   }

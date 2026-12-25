@@ -8,10 +8,21 @@ import { quoteReceivedEmail } from "@/lib/email/templates";
 import { escapeHtml } from "@/lib/email/escape";
 import { trackEvent } from "@/lib/analytics";
 import { scheduleFollowups } from "@/lib/followup/schedule";
+import { checkMemoryRateLimit } from "@/lib/rate-limit";
 
 export async function POST(request: NextRequest) {
   try {
     const user = await requireAuth();
+
+    // Email-sending endpoint: cap per user so a compromised/free account
+    // can't be used as a spam relay (recipient_email is caller-chosen).
+    // In-memory limiter is per-instance; middleware IP limit also applies.
+    if (!checkMemoryRateLimit(`quote-send:${user.id}`, 30, 60 * 60_000)) {
+      return NextResponse.json(
+        { error: "Too many quote emails sent. Please try again later." },
+        { status: 429 }
+      );
+    }
     const body = await request.json();
     const { quote_id, recipient_email } = SendQuoteSchema.parse(body);
 

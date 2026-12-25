@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="SendQuote — Send the quote. Watch it open.">
+<title>SendQuote — Send the quote. Watch it open.</title>
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0d1830"/><stop offset="1" stop-color="#0b1220"/></linearGradient>
+<linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22c55e"/><stop offset="1" stop-color="#0ea5e9"/></linearGradient>
+<radialGradient id="glow1"><stop offset="0" stop-color="#22c55e" stop-opacity=".32"/><stop offset="1" stop-color="#22c55e" stop-opacity="0"/></radialGradient>
+<radialGradient id="glow2"><stop offset="0" stop-color="#0ea5e9" stop-opacity=".3"/><stop offset="1" stop-color="#0ea5e9" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="1200" height="630" fill="url(#bg)"/>
+<circle cx="1080" cy="40" r="360" fill="url(#glow1)"/><circle cx="60" cy="620" r="320" fill="url(#glow2)"/>
+<g transform="translate(84,72) scale(1.04)">
+<rect width="100" height="100" rx="26" fill="#10203a"/><rect x="1" y="1" width="98" height="98" rx="25" fill="none" stroke="#fff" stroke-opacity=".14"/>
+<path d="M33 56v21l20-19z" fill="#12b981"/><rect x="22" y="19" width="56" height="42" rx="13" fill="url(#g)"/>
+<path d="M33 33h31M33 46h19" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+<circle cx="71" cy="68" r="14" fill="#22c55e" stroke="#0b1220" stroke-width="4"/>
+<path d="M64.5 68.5 69 73l9-10.5" fill="none" stroke="#fff" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="212" y="128" font-family="Inter,Arial,sans-serif" font-size="52" font-weight="800" fill="#f1f5f9">SendQuote</text>
+<text x="214" y="166" font-family="Inter,Arial,sans-serif" font-size="26" fill="#94a3b8">sendquote.in</text>
+<text x="84" y="322" font-family="Inter,Arial,sans-serif" font-size="76" font-weight="800" letter-spacing="-2" fill="#f1f5f9">Send the quote.</text>
+<text x="84" y="410" font-family="Inter,Arial,sans-serif" font-size="76" font-weight="800" letter-spacing="-2" fill="url(#g)">Watch it open.</text>
+<text x="84" y="474" font-family="Inter,Arial,sans-serif" font-size="31" fill="#94a3b8">One-tap accept + advance paid,</text>
+<text x="84" y="514" font-family="Inter,Arial,sans-serif" font-size="31" fill="#94a3b8">in one WhatsApp link.</text>
+<g><rect x="84" y="542" width="560" height="56" rx="28" fill="#22c55e" fill-opacity=".14" stroke="#22c55e" stroke-width="2"/>
+<text x="112" y="579" font-family="Inter,Arial,sans-serif" font-size="27" font-weight="700" fill="#86efac">Founding Studio ₹299/mo · first 10 studios</text></g>
+<g transform="translate(770,190) rotate(4)">
+<rect width="350" height="290" rx="28" fill="#131f36" stroke="#33476e" stroke-width="2"/>
+<text x="34" y="52" font-family="Inter,Arial,sans-serif" font-size="24" fill="#94a3b8">SQ-0042</text>
+<text x="34" y="96" font-family="Inter,Arial,sans-serif" font-size="32" font-weight="700" fill="#f1f5f9">2BHK interiors</text>
+<text x="34" y="152" font-family="Inter,Arial,sans-serif" font-size="44" font-weight="800" fill="#f1f5f9">₹6,84,500</text>
+<rect x="34" y="178" width="282" height="56" rx="16" fill="#22c55e"/>
+<text x="98" y="215" font-family="Inter,Arial,sans-serif" font-size="28" font-weight="700" fill="#fff">Accept quote</text>
+<circle cx="44" cy="262" r="9" fill="#f59e0b"/>
+<text x="64" y="270" font-family="Inter,Arial,sans-serif" font-size="22" fill="#fcd34d">Opened just now · view #3</text>
+</g>
+</svg>

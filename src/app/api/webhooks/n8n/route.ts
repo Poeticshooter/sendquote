@@ -52,6 +52,7 @@ export async function POST(request: NextRequest) {
       case "crm_sync": {
         const { syncQuoteToCrm } = await import("@/lib/crm/sync");
         const result = await syncQuoteToCrm({
+          owner_user_id: quote.user_id,
           id: quote.id, quote_number: quote.quote_number, client_name: quote.client_name,
           client_email: quote.client_email, total: quote.total, status: quote.status,
           public_url: `${process.env.NEXT_PUBLIC_APP_URL || "https://sendquote.in"}/q/${quote.public_token}`,

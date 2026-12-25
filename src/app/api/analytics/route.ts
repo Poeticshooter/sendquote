@@ -20,8 +20,12 @@ export async function GET(request: NextRequest) {
     const supabase = await createClient();
 
     const { searchParams } = new URL(request.url);
-    const rawStartDate = searchParams.get("startDate");
-    const rawEndDate = searchParams.get("endDate");
+    // searchParams.get() returns null for absent params, and Zod's
+    // .optional()/.default() only apply to undefined — passing null
+    // straight through made every parameterless request (i.e. the
+    // analytics page itself) fail validation and return zeros.
+    const rawStartDate = searchParams.get("startDate") ?? undefined;
+    const rawEndDate = searchParams.get("endDate") ?? undefined;
 
     const parsed = DateQuerySchema.safeParse({ startDate: rawStartDate, endDate: rawEndDate });
     if (!parsed.success) {
@@ -30,15 +34,16 @@ export async function GET(request: NextRequest) {
     const { startDate, endDate } = parsed.data;
 
     const pagination = PaginationSchema.parse({
-      limit: searchParams.get("limit"),
-      offset: searchParams.get("offset"),
+      limit: searchParams.get("limit") ?? undefined,
+      offset: searchParams.get("offset") ?? undefined,
     });
 
     // Get total count for pagination metadata
     let countQuery = supabase
       .from("quotes")
       .select("*", { count: "exact", head: true })
-      .eq("user_id", user.id);
+      .eq("user_id", user.id)
+      .or("is_deleted.is.null,is_deleted.eq.false");
 
     if (startDate) {
       countQuery = countQuery.gte("created_at", startDate);
@@ -53,6 +58,7 @@ export async function GET(request: NextRequest) {
       .from("quotes")
       .select("id, status, total, created_at, client_name")
       .eq("user_id", user.id)
+      .or("is_deleted.is.null,is_deleted.eq.false")
       .order("created_at", { ascending: false })
       .range(pagination.offset, pagination.offset + pagination.limit - 1);
 
@@ -70,7 +76,7 @@ export async function GET(request: NextRequest) {
     const total = quotes.length;
     const accepted = quotes.filter((q) => q.status === "accepted").length;
     const lost = quotes.filter((q) => q.status === "lost" || q.status === "expired").length;
-    const pending = quotes.filter((q) => q.status === "sent" || q.status === "opened").length;
+    const pending = quotes.filter((q) => ["sent", "opened", "changes_requested"].includes(q.status)).length;
     const totalRevenue = quotes.filter((q) => q.status === "accepted").reduce((s, q) => s + (Number(q.total) || 0), 0);
     const avgQuoteValue = total > 0 ? quotes.reduce((s, q) => s + (Number(q.total) || 0), 0) / total : 0;
     const winRate = total > 0 ? Math.round((accepted / total) * 100) : 0;
